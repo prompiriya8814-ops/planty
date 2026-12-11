@@ -1,0 +1,2729 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>AMPLANT - สื่อการเรียนรู้โครงสร้างพืช 3 มิติ</title>
+  <meta name="description" content="AMPLANT สื่อการเรียนรู้โครงสร้างพืช 3 มิติ หมุน ซูม และคลิกส่วนต่างๆ ของเนื้อเยื่อเจริญ เนื้อเยื่อผิว เนื้อเยื่อพื้น และเนื้อเยื่อลำเลียงเพื่ออ่านหน้าที่">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --leaf: #4ade80;
+      --amber: #facc15;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 14px;
+    }
+    img { max-width: 100%; }
+    [hidden]:not([hidden=until-found i]) { display: none !important; }
+    button { font-family: inherit; cursor: pointer; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+
+    /* ===== หน้าเมนูหลัก AMPLANT (Landing / Home Screen) ===== */
+    #home-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-y: auto;
+      background: #0c1f17;
+      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    }
+    #home-menu.home-hidden {
+      opacity: 0;
+      transform: scale(1.03);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #forest-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+    }
+    .forest-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(6, 20, 14, 0.25) 0%, rgba(4, 14, 10, 0.72) 100%),
+        linear-gradient(to bottom, rgba(4, 15, 10, 0.45) 0%, rgba(4, 15, 10, 0.15) 45%, rgba(4, 15, 10, 0.65) 100%);
+      pointer-events: none;
+    }
+    .amplant-title {
+      font-family: 'Outfit', 'Noto Sans Thai', sans-serif;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #ffffff 12%, #bef264 52%, #4ade80 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(4, 16, 10, 0.9)) drop-shadow(0 0 28px rgba(132, 204, 22, 0.45));
+    }
+    .menu-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 1.5rem;
+      border-radius: 1.35rem;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+    }
+    .menu-card.active-topic {
+      background: linear-gradient(155deg, rgba(16, 48, 32, 0.74), rgba(8, 22, 16, 0.86));
+      border: 1.5px solid rgba(134, 239, 172, 0.65);
+      box-shadow: 0 14px 36px -6px rgba(0, 0, 0, 0.65), 0 0 24px rgba(74, 222, 128, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .menu-card.active-topic:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: #bef264;
+      background: linear-gradient(155deg, rgba(22, 66, 43, 0.82), rgba(10, 28, 20, 0.9));
+      box-shadow: 0 22px 44px -8px rgba(0, 0, 0, 0.75), 0 0 30px rgba(163, 230, 53, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .menu-card.active-topic:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+    .menu-card.locked-topic {
+      background: rgba(8, 20, 15, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55);
+      opacity: 0.78;
+      cursor: not-allowed;
+      user-select: none;
+    }
+    .menu-card.locked-topic .topic-icon {
+      filter: grayscale(0.65);
+      opacity: 0.8;
+    }
+
+    /* ===== สไตล์หน้าโมเดล 3D เดิม ===== */
+    #canvas-container { position: fixed; inset: 0; z-index: 0; }
+    #canvas-container canvas { display: block; touch-action: none; }
+    #labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+    .part-label {
+      position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; line-height: 1; padding: 5px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, .84); border: 1px solid rgba(74, 222, 128, .45); color: #d1fae5; pointer-events: auto; will-change: transform;
+    }
+    .part-label:hover { border-color: var(--amber); }
+    .part-label.active { background: var(--amber); color: #1e293b; border-color: var(--amber); }
+
+    .ui-panel { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(15, 23, 42, .78); border: 1px solid rgba(74, 222, 128, .25); }
+    .btn-active { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: #fff; box-shadow: 0 0 14px rgba(34, 197, 94, .4); }
+    .glow-text { text-shadow: 0 0 10px rgba(74, 222, 128, .5); }
+    .info-card { animation: fadeIn .3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .left-panel { position: fixed; z-index: 10; left: 16px; top: 50%; transform: translateY(-50%); width: 16rem; max-height: calc(100% - 96px); overflow-y: auto; border-radius: 1rem; padding: 1rem; }
+    .scene-nav { display: flex; flex-direction: column; gap: 8px; }
+    .nav-group { display: flex; flex-direction: column; gap: 8px; }
+    .group-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .group-btn .chev { font-size: 11px; opacity: .7; transition: transform .25s ease; }
+    .group-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .group-btn.has-active { background: rgba(34, 197, 94, .16); box-shadow: inset 0 0 0 1px rgba(74, 222, 128, .45); }
+    .sub-nav { display: flex; flex-direction: column; gap: 6px; margin-left: 12px; padding-left: 10px; border-left: 2px solid rgba(74, 222, 128, .3); animation: fadeIn .25s ease; }
+    .sub-nav .scene-btn { font-size: 13px; }
+    .tools { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgba(20, 83, 45, .5); }
+    .tools-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .right-col { position: fixed; z-index: 10; right: 16px; top: 16px; bottom: 64px; width: 18rem; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+    .right-col > * { pointer-events: auto; }
+    .parts-panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: 1rem; padding: 1.25rem; }
+    .info-panel { flex: 0 0 auto; max-height: 58%; overflow-y: auto; border-radius: 1rem; padding: 1.25rem; }
+    .info-panel.hidden { display: none; }
+    .hud { margin-bottom: 12px; padding: 10px; border-radius: 12px; background: rgba(30, 41, 59, .6); border: 1px solid rgba(74, 222, 128, .2); }
+    .hud-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+    .hud-xp { color: var(--amber); font-weight: 500; font-size: 12px; }
+    .bar { height: 6px; border-radius: 99px; background: #1e293b; overflow: hidden; margin: 6px 0; }
+    .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #facc15); transition: width .4s ease; }
+    .hud-quest { display: block; width: 100%; text-align: left; font-size: 12px; line-height: 1.5; padding: 6px 8px; border-radius: 8px; background: rgba(250, 204, 21, .1); border: 1px solid rgba(250, 204, 21, .3); color: #fde68a; }
+    .hud-quest:hover { background: rgba(250, 204, 21, .18); }
+    .tools-row.second { margin-top: 8px; }
+    .tool-btn { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 12px; border-radius: 8px; background: #334155; color: inherit; border: 0; }
+    .tool-btn:hover { background: #166534; }
+    .part-btn .tick { margin-left: auto; color: #4ade80; font-weight: 700; }
+    .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2, 6, 23, .68); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .modal-card { position: relative; width: 100%; max-width: 580px; max-height: calc(100% - 8px); overflow-y: auto; border-radius: 1rem; padding: 1.25rem; background: rgba(15, 23, 42, .97) !important; animation: fadeIn .25s ease; }
+    .modal-close { position: absolute; top: 10px; right: 12px; color: #94a3b8; font-size: 16px; line-height: 1; padding: 4px; }
+    .modal-close:hover { color: #fff; }
+    .m-title { font-size: 18px; font-weight: 700; color: #4ade80; margin: 0 28px 8px 0; line-height: 1.4; }
+    .m-text { font-size: 14px; line-height: 1.8; color: #e2e8f0; }
+    .m-muted { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .npc { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; }
+    .npc-av { font-size: 32px; line-height: 1; flex: 0 0 auto; }
+    .npc-bubble { background: rgba(30, 41, 59, .8); border-radius: 4px 14px 14px 14px; padding: 10px 12px; }
+    .npc-name { font-size: 12px; color: #86efac; margin-bottom: 2px; font-weight: 600; }
+    .goal { margin-top: 12px; padding: 8px 10px; border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; background: rgba(250, 204, 21, .1); color: #fde68a; font-size: 13px; line-height: 1.6; }
+    .m-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .g-btn { padding: 9px 14px; border-radius: 10px; background: #334155; font-size: 13px; border: 0; }
+    .g-btn:hover { background: #475569; }
+    .g-btn.primary { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+    .g-btn.primary:hover { filter: brightness(1.1); }
+    .g-btn.sky { background: rgba(56, 189, 248, .18); border: 1px solid rgba(56, 189, 248, .45); color: #bae6fd; }
+    .qcard { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(51, 65, 85, .5); border: 1px solid transparent; }
+    .qcard:hover { border-color: #4ade80; }
+    .qcard.current { border-color: rgba(250, 204, 21, .7); background: rgba(250, 204, 21, .08); }
+    .qcard.done { opacity: .75; }
+    .qicon { font-size: 18px; flex: 0 0 auto; }
+    .qbody { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+    .qch { font-size: 11px; color: var(--muted); }
+    .qt { font-size: 14px; line-height: 1.4; }
+    .qprog { flex: 0 0 auto; font-size: 12px; color: #bbf7d0; }
+    .q-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-right: 28px; }
+    .q-text { font-size: 15px; line-height: 1.7; margin: 8px 0 0; }
+    .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .opt { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; background: rgba(51, 65, 85, .7); border: 1px solid transparent; font-size: 14px; line-height: 1.5; }
+    .opt:hover:not(:disabled) { border-color: #4ade80; }
+    .opt:disabled { cursor: default; }
+    .opt.correct { background: rgba(34, 197, 94, .25); border-color: #22c55e; }
+    .opt.wrong { background: rgba(239, 68, 68, .22); border-color: #ef4444; }
+    .fb { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.7; }
+    .fb.ok { background: rgba(34, 197, 94, .15); color: #bbf7d0; }
+    .fb.no { background: rgba(239, 68, 68, .15); color: #fecaca; }
+    .score { font-size: 40px; font-weight: 700; color: var(--amber); text-align: center; margin: 6px 0; }
+    .wrong-item { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(51, 65, 85, .5); font-size: 13px; line-height: 1.6; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 45; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 999px; background: rgba(15, 23, 42, .94); border: 1px solid rgba(250, 204, 21, .6); color: #fde68a; font-size: 13px; animation: fadeIn .25s ease; pointer-events: none; text-align: center; }
+    .info-points { margin: .55rem 0 0; padding-left: 1.1rem; list-style: disc; font-size: 12.5px; line-height: 1.65; color: #bbf7d0; }
+    .info-points li { margin: 2px 0; }
+    .info-points li::marker { color: #4ade80; }
+    .info-exam { margin-top: .65rem; padding: 8px 10px; border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; background: rgba(250, 204, 21, .1); color: #fde68a; font-size: 12px; line-height: 1.6; }
+    .parts-list { display: flex; flex-direction: column; gap: 6px; }
+    .part-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; font-size: 14px; transition: transform .15s, background .15s; }
+    .part-btn:hover { transform: translateX(4px); background: rgba(34, 197, 94, .15); }
+    .part-btn.active { background: rgba(250, 204, 21, .16); box-shadow: inset 0 0 0 1px rgba(250, 204, 21, .55); }
+    .part-btn .dot { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 8px rgba(255, 255, 255, .25); }
+
+    .hint { position: fixed; z-index: 10; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(30, 41, 59, .8); padding: 8px 16px; border-radius: 999px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    #loading-screen { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); transition: opacity .4s ease; padding: 0 16px; text-align: center; }
+    #loading-screen.fade-out { opacity: 0; pointer-events: none; }
+    .loader { border: 4px solid #1e293b; border-top: 4px solid #22c55e; border-radius: 50%; width: 48px; height: 48px; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== องค์ประกอบสำหรับมือถือ (ซ่อนไว้บนจอใหญ่) ===== */
+    .m-fab, .m-pill, .m-backdrop, .m-head, .m-hint, .m-only { display: none; }
+    .ic { display: inline; }
+    .lb { display: inline; }
+    .gl { display: inline; }
+
+    @media (max-width:767px), (pointer:coarse) and (max-height:520px) {
+      .m-fab {
+        display: block; position: fixed; z-index: 11; top: 42%; right: 10px; width: 52px; height: 52px; padding: 0; border-radius: 50%;
+        background: rgba(15, 23, 42, .72); border: 1px solid rgba(74, 222, 128, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .45); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        transition: left .22s ease, top .22s ease, opacity .3s ease, transform .15s ease;
+      }
+      .m-fab.dragging { transition: none; transform: scale(1.08); }
+      .m-fab.idle { opacity: .55; }
+      .m-fab-in {
+        position: absolute; inset: 9px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;
+        background: radial-gradient(circle at 35% 30%, #4ade80, #15803d 70%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18), 0 0 12px rgba(34, 197, 94, .45);
+      }
+      body.m-menu-open .m-fab { opacity: 0; pointer-events: none; }
+
+      .m-pill {
+        display: flex; align-items: center; gap: 8px; position: fixed; z-index: 11; left: 12px; max-width: calc(100% - 84px);
+        top: calc(env(safe-area-inset-top, 0px) + 10px); padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #d1fae5;
+        background: rgba(15, 23, 42, .78); border: 1px solid rgba(74, 222, 128, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      }
+      .m-pill span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .m-pill .m-pill-sub { font-weight: 400; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+      .m-backdrop { position: fixed; inset: 0; z-index: 12; background: rgba(2, 6, 23, .58); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+      body.m-menu-open .m-backdrop { display: block; }
+
+      .left-panel {
+        display: none; position: fixed; z-index: 13; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(344px, calc(100% - 24px));
+        max-height: calc(100% - 24px); overflow-y: auto; padding: 12px; border-radius: 22px;
+        grid-template-columns: repeat(3, 1fr); grid-auto-flow: row dense; gap: 8px;
+      }
+      body.m-menu-open .left-panel { display: grid; animation: popIn .18s ease; }
+      @keyframes popIn { from { opacity: 0; transform: translate(-50%, -48%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+      .left-panel .panel-title, .left-panel .tools-title { display: none !important; }
+      .m-head { display: flex; grid-column: 1/-1; align-items: center; justify-content: space-between; font-weight: 700; color: #4ade80; font-size: 15px; padding: 0 2px; }
+      .m-head button { width: 36px; height: 36px; border-radius: 50%; background: rgba(51, 65, 85, .7); font-size: 15px; line-height: 1; }
+      .hud { grid-column: 1/-1; margin: 0; padding: 8px 10px; }
+      .hud-quest { font-size: 11.5px; padding: 6px 8px; }
+      .bar { margin: 5px 0; }
+      .scene-nav, .nav-group, .tools, .tools-row { display: contents; }
+      .left-panel button.tile {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative;
+        width: auto; min-height: 68px; padding: 8px 4px; border-radius: 14px; text-align: center; font-size: 11.5px; line-height: 1.25;
+        background: rgba(51, 65, 85, .55); border: 1px solid rgba(148, 163, 184, .12); color: #e2e8f0; flex: none;
+      }
+      .left-panel button.tile:active { transform: scale(.96); }
+      .left-panel button.tile.has-active { background: rgba(34, 197, 94, .22); }
+      .tile .ic { font-size: 24px; line-height: 1; }
+      .tile .lb { display: block; }
+      .group-btn .gl { display: contents; }
+      .group-btn .chev { position: absolute; top: 5px; right: 7px; font-size: 9px; }
+      .sub-nav { display: grid; grid-column: 1/-1; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 8px; border-left: 0; border-radius: 16px; background: rgba(2, 6, 23, .38); }
+      .sub-nav[hidden] { display: none !important; }
+      .left-panel .sub-nav button.tile { font-size: 11.5px; }
+
+      .right-col { left: 8px; right: 8px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); max-height: none; flex-direction: column-reverse; gap: 8px; z-index: 11; }
+      .parts-panel { display: none; max-height: 46vh; max-height: 46dvh; padding: 12px 12px 14px; border-radius: 22px; }
+      body.m-parts-open .parts-panel { display: block; animation: fadeIn .22s ease; }
+      body.m-parts-open .info-panel { display: none; }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .sheet-head h2 { margin: 0; font-size: 15px; }
+      .sheet-close { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(51, 65, 85, .7); font-size: 15px; line-height: 1; }
+      .scene-intro { display: none; }
+      .parts-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .part-btn { width: auto; min-height: 44px; padding: 8px 10px; font-size: 13px; line-height: 1.3; }
+      .part-btn:hover { transform: none; }
+
+      .info-panel { max-height: 40vh; max-height: 40dvh; padding: 12px 14px; border-radius: 22px; }
+      .info-nav { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(51, 65, 85, .7); font-size: 22px; line-height: 1; }
+      #info-close { min-width: 38px; min-height: 38px; font-size: 18px; }
+
+      .m-hint {
+        display: block; position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+        max-width: calc(100% - 24px); padding: 8px 14px; border-radius: 999px; background: rgba(30, 41, 59, .82); color: var(--muted); font-size: 12px; text-align: center; pointer-events: none;
+      }
+      body.has-info .m-hint, body.m-parts-open .m-hint, body.m-menu-open .m-hint { display: none; }
+      .hint, .part-label { display: none; }
+      .toast { top: calc(env(safe-area-inset-top, 0px) + 62px); }
+      .modal-card { padding: 1rem; }
+    }
+    @media (max-height:520px) and (orientation:landscape) and (pointer:coarse) {
+      .left-panel { width: min(640px, calc(100% - 24px)); grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px; }
+      .left-panel button.tile { min-height: 56px; padding: 6px 4px; }
+      .tile .ic { font-size: 20px; }
+      .sub-nav { grid-template-columns: repeat(3, 1fr); }
+      .parts-list { grid-template-columns: repeat(3, 1fr); }
+      .parts-panel { max-height: 60vh; }
+      .info-panel { max-height: 52vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .info-card, .sub-nav, .modal-card, .toast, .left-panel, .parts-panel, #home-menu, .menu-card { animation: none; transition: none; }
+      .loader { animation-duration: 3s; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 🌿 หน้าเมนูหลัก AMPLANT (Landing / Home Screen) -->
+<section id="home-menu" aria-label="หน้าเมนูหลัก AMPLANT">
+  <canvas id="forest-canvas" aria-hidden="true"></canvas>
+  <div class="forest-vignette" aria-hidden="true"></div>
+  <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center text-center my-auto py-4">
+    <!-- ป้ายตราสัญลักษณ์ด้านบน -->
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 backdrop-blur-md border border-lime-400/35 text-lime-200 text-xs sm:text-sm font-medium mb-4 shadow-xl">
+      <span>🌱</span>
+      <span>สื่อการเรียนรู้โครงสร้างพืช 3 มิติ (Interactive 3D Botany)</span>
+    </div>
+
+    <!-- หัวข้อใหญ่ AMPLANT -->
+    <h1 class="amplant-title text-5xl sm:text-7xl md:text-8xl font-black tracking-wider mb-3 select-none">
+      AMPLANT
+    </h1>
+    <p class="text-emerald-50/95 text-sm sm:text-base max-w-xl mb-8 sm:mb-10 leading-relaxed px-4 py-2 rounded-2xl bg-black/35 backdrop-blur-sm border border-white/10 shadow-lg">
+      สำรวจโลกภายในของพืชผ่านโมเดลสามมิติแบบโต้ตอบ เลือกหมวดหมู่ที่ต้องการศึกษาเพื่อเริ่มต้นการเรียนรู้
+    </p>
+
+    <!-- การ์ดเมนู 4 หัวข้อหลัก -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full">
+      <!-- 1. เนื้อเยื่อ (กดเข้าใช้งานได้) -->
+      <button id="menu-btn-tissue" type="button" class="menu-card active-topic group">
+        <div class="w-full flex items-center justify-between mb-4">
+          <span class="topic-icon text-4xl sm:text-5xl transition-transform duration-300 group-hover:scale-110">🔬</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-lime-400/20 text-lime-200 border border-lime-300/45 shadow-sm">
+            พร้อมเรียน
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-1.5 group-hover:text-lime-300 transition-colors">
+          เนื้อเยื่อ
+        </h2>
+        <p class="text-xs sm:text-sm text-emerald-100/85 leading-relaxed mb-4 flex-1">
+          เนื้อเยื่อเจริญ เนื้อเยื่อผิว เนื้อเยื่อพื้น เนื้อเยื่อลำเลียง และแบบทดสอบ
+        </p>
+        <div class="w-full pt-3 border-t border-lime-400/25 flex items-center justify-between text-xs sm:text-sm font-semibold text-lime-300">
+          <span>เข้าสู่บทเรียน 3D</span>
+          <span class="transition-transform duration-200 group-hover:translate-x-1">→</span>
+        </div>
+      </button>
+
+      <!-- 2. ราก (ล็อกไว้ - เร็วๆ นี้) -->
+      <button type="button" class="menu-card locked-topic" disabled aria-disabled="true">
+        <div class="w-full flex items-center justify-between mb-4">
+          <span class="topic-icon text-4xl sm:text-5xl">🪴</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/80 text-slate-300 border border-slate-700/80">
+            🔒 เร็วๆ นี้
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-200 mb-1.5">
+          ราก
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300/75 leading-relaxed mb-4 flex-1">
+          โครงสร้างปลายราก ภาคตัดขวางรากพืชใบเลี้ยงคู่และใบเลี้ยงเดี่ยว
+        </p>
+        <div class="w-full pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <span>กำลังพัฒนา</span>
+          <span>⏳</span>
+        </div>
+      </button>
+
+      <!-- 3. ลำต้น (ล็อกไว้ - เร็วๆ นี้) -->
+      <button type="button" class="menu-card locked-topic" disabled aria-disabled="true">
+        <div class="w-full flex items-center justify-between mb-4">
+          <span class="topic-icon text-4xl sm:text-5xl">🌿</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/80 text-slate-300 border border-slate-700/80">
+            🔒 เร็วๆ นี้
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-200 mb-1.5">
+          ลำต้น
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300/75 leading-relaxed mb-4 flex-1">
+          การจัดเรียงมัดท่อลำเลียง การเติบโตทุติยภูมิ และวงปีของลำต้น
+        </p>
+        <div class="w-full pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <span>กำลังพัฒนา</span>
+          <span>⏳</span>
+        </div>
+      </button>
+
+      <!-- 4. ใบ (ล็อกไว้ - เร็วๆ นี้) -->
+      <button type="button" class="menu-card locked-topic" disabled aria-disabled="true">
+        <div class="w-full flex items-center justify-between mb-4">
+          <span class="topic-icon text-4xl sm:text-5xl">🍃</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/80 text-slate-300 border border-slate-700/80">
+            🔒 เร็วๆ นี้
+          </span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-200 mb-1.5">
+          ใบ
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300/75 leading-relaxed mb-4 flex-1">
+          โครงสร้างภายในของใบ ชั้นมีโซฟิลล์ ปากใบ และเส้นใบ
+        </p>
+        <div class="w-full pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <span>กำลังพัฒนา</span>
+          <span>⏳</span>
+        </div>
+      </button>
+    </div>
+
+    <p class="mt-8 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-sm border border-white/10 text-xs text-emerald-100/80">
+      คลิกที่หัวข้อ <span class="text-lime-300 font-semibold">"เนื้อเยื่อ"</span> เพื่อเริ่มต้นสำรวจโมเดลสามมิติ
+    </p>
+  </div>
+</section>
+
+<!-- 🎨 แสดงผล 3D -->
+<div id="canvas-container"></div>
+<div id="labels"></div>
+
+<!-- 🔄 หน้าโหลด -->
+<div id="loading-screen">
+  <div class="loader"></div>
+  <p id="loading-text" class="text-green-400 glow-text">กำลังเตรียมโมเดล 3D เนื้อเยื่อพืช...</p>
+</div>
+<script>
+  setTimeout(function () {
+    if (!window.__ptReady) {
+      var t = document.getElementById('loading-text');
+      if (t) t.textContent = 'โหลดไลบรารี 3D ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองเปิดหน้านี้ใหม่';
+    }
+  }, 12000);
+</script>
+
+<!-- 📌 แถบด้านซ้าย: เลือกหัวข้อ -->
+<div class="ui-panel left-panel">
+  <div class="m-head"><span>🔬 เมนู</span><button id="m-menu-close" type="button" aria-label="ปิดเมนู">✕</button></div>
+  <div class="panel-title flex items-center justify-between mb-3">
+    <h2 class="text-lg font-bold text-green-400 flex items-center gap-2"><span>🔬</span> หัวข้อการเรียน</h2>
+    <button id="btn-home-top" type="button" title="กลับหน้าหลัก AMPLANT" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800/90 hover:bg-green-800/80 border border-green-500/30 text-green-300 transition-colors">
+      🏠 หน้าหลัก
+    </button>
+  </div>
+  <div class="hud">
+    <div class="hud-top"><span id="hud-lv">🌰 เมล็ดพันธุ์</span><span id="hud-xp" class="hud-xp">0 XP</span></div>
+    <div class="bar"><i id="hud-bar"></i></div>
+    <button id="hud-quest" type="button" class="hud-quest" aria-label="เปิดสมุดภารกิจ"></button>
+  </div>
+  <nav class="scene-nav">
+    <button data-scene="organs" class="scene-btn tile w-full text-left px-4 py-3 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">🌸</span> <span class="lb">ส่วนต่าง ๆ ของพืชดอก</span></button>
+    <button data-scene="cellwall" class="scene-btn tile w-full text-left px-4 py-3 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">🧱</span> <span class="lb">ผนังเซลล์พืช</span></button>
+    <button data-scene="meristem" class="scene-btn tile w-full text-left px-4 py-3 rounded-xl transition-all btn-active"><span class="ic">🟢</span> <span class="lb">เนื้อเยื่อเจริญ</span></button>
+    <div class="nav-group">
+      <button id="group-permanent" type="button" class="group-btn tile w-full text-left px-4 py-3 rounded-xl hover:bg-green-900/30 transition-all" aria-expanded="false" aria-controls="permanent-sub"><span class="gl"><span class="ic">🌿</span> <span class="lb">เนื้อเยื่อถาวร</span></span><span class="chev" aria-hidden="true">▼</span></button>
+      <div id="permanent-sub" class="sub-nav" hidden>
+        <button data-scene="dermal" class="scene-btn tile w-full text-left px-3 py-2 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">🟡</span> <span class="lb">เนื้อเยื่อผิว</span></button>
+        <button data-scene="ground" class="scene-btn tile w-full text-left px-3 py-2 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">🟠</span> <span class="lb">เนื้อเยื่อพื้น</span></button>
+        <button data-scene="vascular" class="scene-btn tile w-full text-left px-3 py-2 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">🔵</span> <span class="lb">เนื้อเยื่อลำเลียง</span></button>
+      </div>
+    </div>
+    <button data-scene="comparison" class="scene-btn tile w-full text-left px-4 py-3 rounded-xl hover:bg-green-900/30 transition-all"><span class="ic">📊</span> <span class="lb">เปรียบเทียบทั้งหมด</span></button>
+  </nav>
+  <div class="tools">
+    <h3 class="tools-title text-sm font-semibold text-gray-400 mb-2">เครื่องมือ</h3>
+    <div class="tools-row">
+      <button id="btn-reset" class="tile flex-1 px-2 py-2 text-xs rounded-lg bg-slate-700 hover:bg-green-800"><span class="ic">🔄</span> <span class="lb">รีเซ็ตมุมมอง</span></button>
+      <button id="btn-wireframe" class="tile flex-1 px-2 py-2 text-xs rounded-lg bg-slate-700 hover:bg-green-800"><span class="ic">📐</span> <span class="lb">โครงร่าง</span></button>
+      <button id="btn-animate" class="tile flex-1 px-2 py-2 text-xs rounded-lg bg-slate-700 hover:bg-green-800"><span class="ic">⏸️</span> <span class="lb">หยุดเคลื่อนไหว</span></button>
+    </div>
+    <div class="tools-row second">
+      <button id="btn-quests" type="button" class="tile tool-btn"><span class="ic">📜</span> <span class="lb">ภารกิจ</span></button>
+      <button id="btn-exam" type="button" class="tile tool-btn"><span class="ic">📝</span> <span class="lb">แนวข้อสอบ</span></button>
+      <button id="btn-parts" type="button" class="tile tool-btn m-only"><span class="ic">🏷️</span> <span class="lb">ส่วนประกอบ</span></button>
+      <button id="btn-home-menu" type="button" class="tile tool-btn m-only"><span class="ic">🏠</span> <span class="lb">หน้าหลัก</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 🧩 คอลัมน์ขวา: รายการส่วนประกอบ + ข้อมูลอธิบาย -->
+<div class="right-col">
+  <div class="ui-panel parts-panel">
+    <div class="sheet-head">
+      <h2 class="text-lg font-bold text-green-400 mb-1" id="scene-title">🟢 เนื้อเยื่อเจริญ</h2>
+      <button id="m-parts-close" type="button" class="sheet-close m-only" aria-label="ปิดรายการ">✕</button>
+    </div>
+    <p id="scene-intro" class="scene-intro text-xs text-gray-400 mb-3 leading-relaxed"></p>
+    <div id="parts-list" class="parts-list"></div>
+  </div>
+  <div id="info-panel" class="ui-panel info-panel hidden info-card">
+    <div class="flex items-start justify-between gap-2 mb-2">
+      <h3 id="info-title" class="text-base font-bold text-yellow-400"></h3>
+      <div class="flex items-center gap-2">
+        <button id="info-prev" type="button" class="info-nav m-only" aria-label="ส่วนก่อนหน้า">‹</button>
+        <button id="info-next" type="button" class="info-nav m-only" aria-label="ส่วนถัดไป">›</button>
+        <button id="info-close" type="button" aria-label="ปิดคำอธิบาย" class="text-gray-400 hover:text-white leading-none px-1">✕</button>
+      </div>
+    </div>
+    <p id="info-desc" class="text-sm text-gray-300 leading-relaxed"></p>
+    <ul id="info-points" class="info-points" hidden></ul>
+    <div id="info-exam" class="info-exam" hidden></div>
+  </div>
+</div>
+
+<!-- 📱 ส่วนควบคุมสำหรับมือถือ: ปุ่มลอย ป้ายหัวข้อ ฉากหลังเมนู -->
+<button id="m-fab" type="button" class="m-fab" aria-label="เปิดเมนู" aria-expanded="false"><span class="m-fab-in" aria-hidden="true">🌿</span></button>
+<button id="m-pill" type="button" class="m-pill" aria-label="เปิดรายการส่วนประกอบ"><span id="m-pill-t">🟢 เนื้อเยื่อเจริญ</span><span class="m-pill-sub">▲ ส่วนประกอบ</span></button>
+<div id="m-backdrop" class="m-backdrop"></div>
+<div class="m-hint">👆 แตะชิ้นส่วนบนโมเดลเพื่อดูรายละเอียด • ลากเพื่อหมุน • บีบนิ้วเพื่อซูม</div>
+
+<!-- 🎮 หน้าต่างเกม (เควส / ข้อสอบ) และข้อความแจ้งเตือน -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card ui-panel" role="dialog" aria-modal="true">
+    <button id="modal-close" type="button" class="modal-close" aria-label="ปิดหน้าต่าง">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- 🖱️ คำแนะนำการใช้งาน -->
+<div class="hint">✨ โมเดลเคลื่อนไหวเอง • ลากเพื่อหมุน • เลื่อนเมาส์เพื่อซูม • คลิกที่ชื่อส่วนเพื่อดูรายละเอียด</div>
+
+<!-- Three.js จาก CDN -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  // ========== ตัวแปรหลัก ==========
+  let scene, camera, renderer, controls;
+  let currentScene = 'meristem';
+  let sceneGroup = new THREE.Group();
+  let particles = [];
+  let animators = [];
+  let animationActive = true;   // เคลื่อนไหวเองตั้งแต่เปิดหน้า
+  let userDown = false, lastInteract = 0;
+  let wireframeMode = false;
+  let selectedPart = null;
+  let highlighted = [];
+  let dimmed = new Map();   // วัสดุที่ถูกทำให้เป็นสีเทา -> ค่าเดิม
+  let partInfo = {};
+  let partIndex = {};
+  let labelEls = {};
+  let tween = null;
+  let inTissueApp = false;
+  const clock = new THREE.Clock();
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const _v = new THREE.Vector3();
+
+  // ========== ข้อมูลเนื้อหา จากหนังสือเรียน ==========
+  const sceneData = {
+    organs: {
+      title: '🌸 ส่วนต่าง ๆ ของพืชดอก',
+      intro: 'พืชดอกมี 5 ส่วนหลัก แต่ละส่วนทำหน้าที่ต่างกัน ลองหมุนดูแล้วคลิกแต่ละส่วน',
+      parts: [
+        { id: 'root', name: 'ราก (Root)', color: 0xd6b48a,
+          desc: 'ส่วนที่อยู่ใต้ดิน',
+          points: ['ดูดน้ำและแร่ธาตุจากดิน', 'ยึดพืชให้ติดกับดิน', 'สะสมอาหาร'] },
+        { id: 'stem', name: 'ลำต้น (Stem)', color: 0x86efac,
+          desc: 'แกนกลางที่เชื่อมรากกับส่วนอื่น ๆ',
+          points: ['พยุงส่วนต่าง ๆ ของพืช', 'เป็นทางลำเลียงน้ำ แร่ธาตุ และสารอินทรีย์'] },
+        { id: 'leaf', name: 'ใบ (Leaf)', color: 0x4ade80,
+          desc: 'แหล่งสร้างอาหารของพืช',
+          points: ['สังเคราะห์ด้วยแสง', 'แลกเปลี่ยนแก๊ส', 'คายน้ำ'] },
+        { id: 'flower', name: 'ดอก (Flower)', color: 0xf9a8d4,
+          desc: 'ส่วนที่เกี่ยวข้องกับการสืบพันธุ์',
+          points: ['เกี่ยวข้องกับการสืบพันธุ์'] },
+        { id: 'fruit', name: 'ผล (Fruit)', color: 0xf87171,
+          desc: 'ส่วนที่เจริญมาปกป้องเมล็ด',
+          points: ['ห่อหุ้มเมล็ด', 'ช่วยกระจายเมล็ด'] }
+      ]
+    },
+    cellwall: {
+      title: '🧱 ผนังเซลล์พืช (Plant cell wall)',
+      intro: 'ผนังเซลล์ซ้อนกันเป็นชั้น เรียงจากแผ่นกลางระหว่างเซลล์เข้าไปด้านในของเซลล์ (ภาพตัดผนังของเซลล์ที่อยู่ติดกัน 2 เซลล์)',
+      parts: [
+        { id: 'ml', name: 'มิดเดิลลาเมลลา', color: 0xfcd34d,
+          desc: 'ชั้นแรกที่เกิดขึ้น อยู่ตรงกลางระหว่างเซลล์',
+          points: ['เกิดเป็นลำดับแรกหลังการสร้างแผ่นกั้นเซลล์', 'องค์ประกอบหลักคือ เพกทิน (pectin)'] },
+        { id: 'primary', name: 'ผนังเซลล์ปฐมภูมิ', color: 0x86efac,
+          desc: 'อยู่ถัดจากมิดเดิลลาเมลลาเข้ามาด้านใน',
+          points: ['องค์ประกอบหลักคือ เซลลูโลส (cellulose)', 'พบในเซลล์พืชทุกชนิด', 'ยืดหยุ่น ช่วยให้เซลล์ขยายขนาดได้'] },
+        { id: 'secondary', name: 'ผนังเซลล์ทุติยภูมิ', color: 0xb45309,
+          desc: 'อยู่ด้านในของผนังเซลล์ปฐมภูมิ',
+          points: ['พบเฉพาะในเซลล์พืชบางชนิด', 'องค์ประกอบสำคัญคือ เซลลูโลสและลิกนิน (lignin)', 'บางเซลล์มีซูเบอริน (suberin)'],
+          exam: 'ผนังปฐมภูมิพบในทุกเซลล์และยืดหยุ่น ส่วนผนังทุติยภูมิพบในบางเซลล์และมีลิกนิน' }
+      ]
+    },
+    meristem: {
+      title: '🟢 เนื้อเยื่อเจริญ (Meristematic tissue)',
+      intro: 'เซลล์ที่แบ่งตัวด้วยไมโทซิสได้ บางส่วนเปลี่ยนเป็นเนื้อเยื่อถาวร ส่วนที่เหลือยังคงเป็นเนื้อเยื่อเจริญต่อไป มี 3 ชนิด',
+      parts: [
+        { id: 'apical', name: 'เนื้อเยื่อเจริญส่วนปลาย', color: 0x86efac,
+          desc: 'พบที่ปลายยอดและปลายราก ทำให้เกิดการเติบโตปฐมภูมิ (primary growth)',
+          points: ['ปลายยอด (apical shoot meristem): ทำให้ลำต้นและกิ่งยาวขึ้น', 'ปลายราก (apical root meristem): ทำให้รากยาวลงไปในดิน'] },
+        { id: 'lateral', name: 'เนื้อเยื่อเจริญด้านข้าง', color: 0xfcd34d,
+          desc: 'เรียกอีกอย่างว่า แคมเบียม (cambium) อยู่ขนานกับเส้นรอบวงของรากและลำต้น ทำให้เกิดการเติบโตทุติยภูมิ (secondary growth)',
+          points: [
+            'วาสคิวลาร์แคมเบียม: อยู่ระหว่างไซเล็มกับโฟลเอ็ม แบ่งเซลล์สร้างท่อลำเลียงเพิ่ม ทำให้ลำต้นหนาขึ้น',
+            'ฟาสซิคูลาร์แคมเบียม (fascicular cambium): อยู่ตรงกลางระหว่างไซเล็มกับโฟลเอ็ม ภายในมัดท่อลำเลียงเดียวกัน',
+            'อินเตอร์ฟาสซิคูลาร์แคมเบียม (interfascicular cambium): อยู่ระหว่างมัดท่อลำเลียง',
+            'คอร์กแคมเบียม: สร้างเปลือกทดแทนเอพิเดอร์มิสเดิม',
+            'พบส่วนใหญ่ใน พืชใบเลี้ยงคู่ และพืชเมล็ดเปลือย'
+          ],
+          exam: 'ข้อยกเว้น: พืชใบเลี้ยงเดี่ยวบางชนิดที่ลำต้นใหญ่ก็มีเนื้อเยื่อเจริญด้านข้างด้วย เช่น หมากผู้หมากเมีย จันทน์ผา' },
+        { id: 'intercalary', name: 'เนื้อเยื่อเจริญเหนือข้อ', color: 0xf9a8d4,
+          desc: 'อยู่บริเวณโคนปล้องหรือเหนือข้อ ทำให้ปล้องยืดยาวขึ้น',
+          points: [
+            'ยังแบ่งเซลล์ได้ แม้ส่วนอื่นจะหยุดเจริญแล้ว',
+            'พบเฉพาะในพืชใบเลี้ยงเดี่ยว เช่น หญ้า ไผ่ ข้าว ข้าวโพด อ้อย',
+            'การยืดตัวของปล้องจากเนื้อเยื่อนี้ ถือเป็นการเติบโตปฐมภูมิ เช่นเดียวกับเนื้อเยื่อเจริญส่วนปลาย'
+          ],
+          exam: 'เนื้อเยื่อเจริญส่วนปลายและเหนือข้อ → ปฐมภูมิ | เนื้อเยื่อเจริญด้านข้าง → ทุติยภูมิ' },
+        { id: 'cell', name: 'ลักษณะเซลล์เนื้อเยื่อเจริญส่วนปลาย', color: 0x93c5fd,
+          desc: 'ลักษณะของเซลล์ในเนื้อเยื่อเจริญส่วนปลาย (ยอดและราก) ซึ่งโมเดลกลุ่มเซลล์นี้ใช้เป็นตัวอย่าง',
+          points: [
+            'ผนังเซลล์ปฐมภูมิบางและหนาสม่ำเสมอ ยังไม่มีผนังทุติยภูมิ',
+            'เซลล์ขนาดเล็ก เรียงชิดกัน ไม่มีช่องว่างระหว่างเซลล์',
+            'นิวเคลียสใหญ่ชัดเจน',
+            'แบ่งเซลล์ด้วยกระบวนการไมโทซิส (mitosis)'
+          ] }
+      ]
+    },
+    dermal: {
+      title: '🟡 เนื้อเยื่อถาวร: ระบบเนื้อเยื่อผิว',
+      intro: 'เนื้อเยื่อถาวรเปลี่ยนแปลงมาจากเนื้อเยื่อเจริญ เซลล์เจริญเต็มที่ มีรูปร่างและหน้าที่เฉพาะ ส่วนใหญ่แบ่งเซลล์ไม่ได้อีก ระบบนี้ห่อหุ้มส่วนนอกของพืช',
+      parts: [
+        { id: 'epidermis', name: 'เซลล์ผิว (เอพิเดอร์มิส)', color: 0xfef3c7,
+          desc: 'เอพิเดอร์มิสเป็นเนื้อเยื่อถาวรชั้นนอกสุดของพืช',
+          points: ['เซลล์ผิว (epidermal cell): ป้องกันเนื้อเยื่อด้านใน', 'มีสารคิวทิน (cutin) เคลือบ เกิดเป็นชั้นคิวทิเคิล', 'เอพิเดอร์มิสประกอบด้วย เซลล์ผิว เซลล์คุม ปากใบ ขน และเซลล์ขนราก'] },
+        { id: 'cuticle', name: 'คิวทิเคิล', color: 0xd9f99d,
+          desc: 'ชั้นคิวทินที่เคลือบเซลล์ผิว',
+          points: ['เกิดจากสารคิวทิน (cutin)', 'กันน้ำและลดการสูญเสียน้ำจากผิวพืช', 'ไม่พบที่เซลล์ขนราก'] },
+        { id: 'stomata', name: 'ปากใบและเซลล์คุม', color: 0xf9a8d4,
+          desc: 'ปากใบ (stoma) = เซลล์คุม + รูปากใบ',
+          points: ['เซลล์คุม (guard cell): รูปร่างคล้ายไต มีคลอโรพลาสต์', 'ปากใบใช้แลกเปลี่ยนแก๊สและคายน้ำ'],
+          exam: 'สโตมา (stoma) = ปากใบ เป็นส่วนของเอพิเดอร์มิส ส่วนสโตรมา (stroma) อยู่ในคลอโรพลาสต์ ไม่ใช่ส่วนของเอพิเดอร์มิส' },
+        { id: 'trichome', name: 'ขน (Trichome)', color: 0xe9d5ff,
+          desc: 'ส่วนที่ยื่นออกจากผิว',
+          points: ['พบในพืชบางชนิดเท่านั้น'] },
+        { id: 'roothair', name: 'เซลล์ขนราก', color: 0xfcd34d,
+          desc: 'เซลล์ผิวของรากที่ผนังเซลล์ยื่นยาวออกมา',
+          points: ['เพิ่มพื้นที่ผิวในการดูดน้ำและธาตุอาหาร', 'ไม่มีคิวทินเคลือบ'] },
+        { id: 'periderm', name: 'เพริเดิร์ม (Periderm)', color: 0xd4a574,
+          desc: 'เนื้อเยื่อปกคลุมที่เกิดขึ้นทดแทนเอพิเดอร์มิส',
+          points: ['เกิดเมื่อพืชโตและมีการเติบโตทุติยภูมิ', 'สร้างจากคอร์กแคมเบียม', 'ชั้นคอร์กเป็นเซลล์ตาย ผนังกันน้ำ ปกป้องส่วนในของลำต้น'] }
+      ]
+    },
+    ground: {
+      title: '🟠 เนื้อเยื่อถาวร: ระบบเนื้อเยื่อพื้น',
+      intro: 'เนื้อเยื่อส่วนใหญ่ของพืช ประกอบด้วยเซลล์ 3 แบบ ที่ต่างกันที่ชีวิตของเซลล์และความหนาของผนัง',
+      parts: [
+        { id: 'parenchyma', name: 'พาเรงคิมา', color: 0xbbf7d0,
+          desc: 'พบได้ทั่วไปในส่วนต่าง ๆ ของพืช',
+          points: ['เซลล์มีชีวิต รูปร่างหลายแบบ', 'ผนังเซลล์ปฐมภูมิบาง เรียบสม่ำเสมอ', 'มักมีช่องว่างระหว่างเซลล์', 'หน้าที่: สะสมอาหารและสังเคราะห์ด้วยแสง', 'พาเรงคิมาที่มีคลอโรพลาสต์ เรียก คลอเรงคิมา (chlorenchyma) ทำหน้าที่สังเคราะห์ด้วยแสง'] },
+        { id: 'collenchyma', name: 'คอลเลงคิมา', color: 0xfef3c7,
+          desc: 'พยุงและเพิ่มความแข็งแรงให้ส่วนอ่อนของพืช',
+          points: ['เซลล์มีชีวิต', 'ผนังเซลล์ปฐมภูมิหนาไม่สม่ำเสมอ (หนาที่มุมเซลล์)', 'พบถัดจากเอพิเดอร์มิสของลำต้นอ่อน ก้านใบ และเส้นกลางใบ'] },
+        { id: 'sclerenchyma', name: 'สเกลอเรงคิมา', color: 0xe5e7eb,
+          desc: 'ค้ำจุนให้พืชแข็งแรง',
+          points: [
+            'เซลล์โดยทั่วไปไม่มีชีวิตเมื่อเจริญเต็มที่',
+            'ผนังเซลล์ทุติยภูมิหนา มักมีลิกนินสะสม',
+            'เซลล์เส้นใย (fiber): ยาวเรียว ปลายแหลม เพิ่มความแข็งแรงและความเหนียว',
+            'สเกลอรีด (sclereid): รูปร่างหลายแบบ เช่น หลายเหลี่ยม รูปดาว'
+          ],
+          exam: 'คอลเลงคิมา = ผนังปฐมภูมิหนาไม่สม่ำเสมอ (มีชีวิต) | สเกลอเรงคิมา = ผนังทุติยภูมิหนา + ลิกนิน (ไม่มีชีวิต)' }
+      ]
+    },
+    vascular: {
+      title: '🔵 เนื้อเยื่อถาวร: ระบบเนื้อเยื่อท่อลำเลียง',
+      intro: 'ไซเล็มลำเลียงน้ำและธาตุอาหาร โฟลเอ็มลำเลียงน้ำตาลและสารอาหารอินทรีย์ แต่ละชนิดประกอบด้วยเซลล์ 4 แบบ',
+      parts: [
+        { id: 'xylem', name: 'ไซเล็ม (Xylem)', color: 0xfca5a5,
+          desc: 'ลำเลียงน้ำและธาตุอาหารจากรากไปยังส่วนต่าง ๆ ของพืช',
+          points: ['ประกอบด้วยเซลล์ 4 ชนิด: เทรคีด เวสเซลเมมเบอร์ พาเรงคิมา ไฟเบอร์'],
+          exam: 'เซลล์คอมพาเนียนเป็นของโฟลเอ็ม ไม่ใช่ไซเล็ม' },
+        { id: 'tracheid', name: 'เทรคีด', color: 0xf87171,
+          desc: 'เซลล์ลำเลียงน้ำของไซเล็ม',
+          points: ['ไม่มีชีวิต รูปร่างยาว ปลายค่อนข้างแหลม', 'ลำเลียงน้ำผ่านช่อง พิต (pit)'] },
+        { id: 'vessel', name: 'เวสเซลเมมเบอร์', color: 0xfb923c,
+          desc: 'เซลล์ลำเลียงน้ำของไซเล็มที่ต่อกันเป็นท่อ',
+          points: ['ไม่มีชีวิต รูปร่างยาว ขนาดใหญ่กว่าเทรคีด', 'มีช่องทะลุที่ปลาย เรียก เพอร์ฟอเรชันเพลต (perforation plate)', 'เรียงต่อกันเป็นท่อ เวสเซล (vessel)'] },
+        { id: 'xparen', name: 'พาเรงคิมา (ไซเล็ม)', color: 0xfecaca,
+          desc: 'เซลล์พาเรงคิมาที่อยู่ในไซเล็ม',
+          points: ['สะสมอาหารและช่วยลำเลียงสาร'] },
+        { id: 'xfiber', name: 'ไฟเบอร์ (ไซเล็ม)', color: 0xd6d3d1,
+          desc: 'เซลล์เส้นใยที่อยู่ในไซเล็ม',
+          points: ['เพิ่มความแข็งแรง'] },
+        { id: 'phloem', name: 'โฟลเอ็ม (Phloem)', color: 0x93c5fd,
+          desc: 'ลำเลียงน้ำตาลและสารอาหารอินทรีย์จากแหล่งสร้างไปยังส่วนต่าง ๆ ของพืช',
+          points: ['ประกอบด้วยเซลล์ 4 ชนิด: ซีฟทิวบ์เมมเบอร์ เซลล์คอมพาเนียน พาเรงคิมา ไฟเบอร์'],
+          exam: 'พาเรงคิมาและไฟเบอร์พบได้ทั้งในไซเล็มและโฟลเอ็ม' },
+        { id: 'sieve', name: 'ซีฟทิวบ์เมมเบอร์', color: 0x60a5fa,
+          desc: 'เซลล์ลำเลียงอาหารของโฟลเอ็มที่ต่อกันเป็นท่อ',
+          points: ['เป็นเซลล์มีชีวิต แต่ไม่มีนิวเคลียสเมื่อเจริญเต็มที่', 'มีซีฟเพลต (sieve plate) เรียงต่อกันเป็น ซีฟทิวบ์ (sieve tube)'],
+          exam: 'เวสเซลเมมเบอร์และเทรคีดไม่มีชีวิต | ซีฟทิวบ์เมมเบอร์มีชีวิตแต่ไม่มีนิวเคลียส' },
+        { id: 'companion', name: 'เซลล์คอมพาเนียน', color: 0x34d399,
+          desc: 'เซลล์ที่อยู่ข้างซีฟทิวบ์เมมเบอร์',
+          points: ['เป็นเซลล์มีชีวิต มีนิวเคลียส', 'ช่วยควบคุมการลำเลียงอาหารของซีฟทิวบ์เมมเบอร์', 'เชื่อมต่อกันผ่าน พลาสโมเดสมาตา (plasmodesmata)'] },
+        { id: 'pparen', name: 'พาเรงคิมา (โฟลเอ็ม)', color: 0xbfdbfe,
+          desc: 'เซลล์พาเรงคิมาที่อยู่ในโฟลเอ็ม',
+          points: ['สะสมอาหารและช่วยลำเลียงสาร'] },
+        { id: 'pfiber', name: 'ไฟเบอร์ (โฟลเอ็ม)', color: 0xd6d3d1,
+          desc: 'เซลล์เส้นใยที่อยู่ในโฟลเอ็ม',
+          points: ['เพิ่มความแข็งแรง'] }
+      ]
+    },
+    comparison: {
+      title: '📊 เปรียบเทียบเนื้อเยื่อ',
+      intro: 'ภาพรวมเนื้อเยื่อพืชทั้งหมดเปรียบเทียบกัน',
+      parts: [
+        { id: 'm', name: 'เนื้อเยื่อเจริญ', color: 0x86efac, desc: 'แบ่งตัวได้ด้วยไมโทซิส → เพิ่มจำนวนเซลล์',
+          points: ['ผนังปฐมภูมิบางและหนาสม่ำเสมอ', 'มี 3 ชนิด: ส่วนปลาย ด้านข้าง เหนือข้อ'] },
+        { id: 'd', name: 'เนื้อเยื่อผิว', color: 0xfef3c7, desc: 'ห่อหุ้ม → ปกป้องและแลกเปลี่ยน',
+          points: ['เอพิเดอร์มิส และเพริเดิร์ม'] },
+        { id: 'g', name: 'เนื้อเยื่อพื้น', color: 0xbbf7d0, desc: 'สร้าง สะสม และค้ำจุน',
+          points: ['พาเรงคิมา คอลเลงคิมา สเกลอเรงคิมา'] },
+        { id: 'v', name: 'เนื้อเยื่อลำเลียง', color: 0xfcd34d, desc: 'ลำเลียงสารทั่วต้นพืช',
+          points: ['ไซเล็ม: น้ำและธาตุอาหาร', 'โฟลเอ็ม: น้ำตาลและสารอินทรีย์'] }
+      ]
+    }
+  };
+
+  // ========== ตัวช่วยสร้างวัตถุ ==========
+  const css = hex => '#' + hex.toString(16).padStart(6, '0');
+  const mk = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); return m; };
+
+  // ========== เท็กซ์เจอร์โพรซีเดอรัล ==========
+  let maxAniso = 4;
+  const TEX_SIZE = 256;
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const wrapI = (i, p) => ((i % p) + p) % p;
+  function hash2(x, y, s) {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(s, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function vnoise(x, y, px, py, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const x0 = wrapI(xi, px), x1 = wrapI(xi + 1, px), y0 = wrapI(yi, py), y1 = wrapI(yi + 1, py);
+    const a = hash2(x0, y0, s), b = hash2(x1, y0, s), c = hash2(x0, y1, s), d = hash2(x1, y1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(u, v, fx, fy, oct, s) {
+    let sum = 0, amp = 0.5, tot = 0;
+    for (let o = 0; o < oct; o++) {
+      const px = fx << o, py = fy << o;
+      sum += amp * vnoise(u * px, v * py, px, py, s + o * 17);
+      tot += amp; amp *= 0.5;
+    }
+    return sum / tot;
+  }
+  function voronoi(u, v, G, seed) {
+    const x = u * G, y = v * G, xi = Math.floor(x), yi = Math.floor(y);
+    let f1 = 9, f2 = 9, id = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const cx = xi + i, cy = yi + j, wx = wrapI(cx, G), wy = wrapI(cy, G);
+      const px = cx + 0.15 + 0.7 * hash2(wx, wy, seed), py = cy + 0.15 + 0.7 * hash2(wx, wy, seed + 5);
+      const d = Math.hypot(px - x, py - y);
+      if (d < f1) { f2 = f1; f1 = d; id = hash2(wx, wy, seed + 9); } else if (d < f2) f2 = d;
+    }
+    return { edge: f2 - f1, id };
+  }
+  function cellTex(u, v, G, seed) {
+    const c = voronoi(u, v, G, seed), n = fbm(u, v, 24, 24, 3, seed + 3);
+    const wall = 1 - smooth(0.02, 0.16, c.edge);
+    return [clamp01(0.86 + 0.1 * c.id + 0.06 * n - 0.5 * wall), clamp01(0.62 + 0.15 * c.id + 0.1 * n - 0.55 * wall)];
+  }
+  const TEX_FN = {
+    grain: (u, v) => { const n = fbm(u, v, 8, 8, 4, 1), f = fbm(u, v, 48, 48, 2, 7); return [0.88 + 0.12 * (0.6 * n + 0.4 * f), 0.5 * n + 0.5 * f]; },
+    fiber: (u, v) => { const n = fbm(u, v, 40, 3, 4, 2), m = fbm(u, v, 6, 6, 3, 3); return [0.7 + 0.3 * (0.7 * n + 0.3 * m), n]; },
+    cells: (u, v) => cellTex(u, v, 7, 4),
+    cellsFine: (u, v) => cellTex(u, v, 12, 11),
+    cork: (u, v) => {
+      const c = voronoi(u, v, 10, 21), n = fbm(u, v, 16, 16, 4, 23), crack = smooth(0.58, 0.68, fbm(u, v, 5, 5, 4, 31));
+      const wall = 1 - smooth(0.02, 0.2, c.edge);
+      return [clamp01(0.72 + 0.22 * c.id + 0.1 * n - 0.38 * wall - 0.3 * crack), clamp01(0.6 + 0.2 * c.id + 0.15 * n - 0.5 * wall - 0.35 * crack)];
+    },
+    bands: (u, v) => {
+      const d = fbm(u, v, 3, 3, 3, 5), n = fbm(u, v, 32, 32, 2, 8);
+      const s = 0.5 + 0.5 * Math.sin((v * 10 + d * 1.5) * Math.PI * 2);
+      return [clamp01(0.62 + 0.3 * s + 0.08 * n), clamp01(0.2 + 0.7 * s)];
+    }
+  };
+  function buildTex(type) {
+    const fn = TEX_FN[type] || TEX_FN.grain, S = TEX_SIZE;
+    const mkCanvas = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+    const cc = mkCanvas(), bc = mkCanvas();
+    const cctx = cc.getContext('2d'), bctx = bc.getContext('2d');
+    const ci = cctx.createImageData(S, S), bi = bctx.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const r = fn(x / S, y / S), k = (y * S + x) * 4;
+      const L = Math.round(255 * clamp01(r[0])), H = Math.round(255 * clamp01(r[1]));
+      ci.data[k] = ci.data[k + 1] = ci.data[k + 2] = L; ci.data[k + 3] = 255;
+      bi.data[k] = bi.data[k + 1] = bi.data[k + 2] = H; bi.data[k + 3] = 255;
+    }
+    cctx.putImageData(ci, 0, 0); bctx.putImageData(bi, 0, 0);
+    const wrapT = c => { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
+    const map = wrapT(cc); map.colorSpace = THREE.SRGBColorSpace;
+    return { map, bump: wrapT(bc) };
+  }
+  const texCache = {};
+  function getTex(type, rep = [1, 1]) {
+    const key = type + '|' + rep.join('x');
+    if (texCache[key]) return texCache[key];
+    const baseKey = 'base|' + type;
+    const base = texCache[baseKey] || (texCache[baseKey] = buildTex(type));
+    const map = base.map.clone(), bump = base.bump.clone();
+    [map, bump].forEach(t => { t.repeat.set(rep[0], rep[1]); t.needsUpdate = true; });
+    return (texCache[key] = { map, bump });
+  }
+
+  const mat = (color, o = {}) => {
+    const { tex = 'grain', rep = [1, 1], bump = 0.6, ...rest } = o;
+    const T = tex ? getTex(tex, rep) : null;
+    return new THREE.MeshPhysicalMaterial({
+      color, roughness: 0.55, metalness: 0.0, emissive: color, emissiveIntensity: 0.06,
+      clearcoat: 0.12, clearcoatRoughness: 0.45, envMapIntensity: 0.55,
+      map: T ? T.map : null, emissiveMap: T ? T.map : null, bumpMap: T ? T.bump : null, bumpScale: bump,
+      ...rest
+    });
+  };
+  const glass = (color, opacity = 0.4, o = {}) => mat(color, {
+    transparent: true, opacity, depthWrite: false, roughness: 0.3,
+    clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 0.9, ...o
+  });
+  function add(parent, m, ...parts) {
+    if (parts.length) m.userData.parts = parts;
+    m.userData.baseEI = m.material.emissiveIntensity;
+    parent.add(m);
+    return m;
+  }
+  function withEdges(m, color = 0xffffff, opacity = 0.35) {
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color, transparent: true, opacity })));
+    return m;
+  }
+  function rng(seed) { let s = seed; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+  function disposeTree(obj) {
+    obj.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
+    });
+  }
+
+  // ========== เริ่มต้นระบบ ==========
+  function init() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.FogExp2(0x0f172a, 0.025);
+
+    camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.minDistance = 2.5;
+    controls.maxDistance = 26;
+    controls.autoRotateSpeed = 0.7;
+    controls.addEventListener('start', () => { userDown = true; });
+    controls.addEventListener('end', () => { userDown = false; lastInteract = performance.now(); });
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const mainLight = new THREE.DirectionalLight(0xffffff, 2.6);
+    mainLight.position.set(6, 12, 8);
+    scene.add(mainLight);
+    const fillLight = new THREE.DirectionalLight(0x87ceeb, 0.9);
+    fillLight.position.set(-6, 6, -6);
+    scene.add(fillLight);
+
+    scene.add(sceneGroup);
+    loadScene('meristem');
+    setupUI();
+    animateLoop(performance.now());
+    window.addEventListener('resize', onWindowResize);
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const ls = document.getElementById('loading-screen');
+      ls.classList.add('fade-out');
+      setTimeout(() => { ls.hidden = true; }, 450);
+    }));
+  }
+
+  // ========== สลับหน้าเมนู AMPLANT และหน้าเนื้อเยื่อ ==========
+  function enterTissueApp() {
+    const home = document.getElementById('home-menu');
+    home.classList.add('home-hidden');
+    inTissueApp = true;
+    resetCamera(false);
+    if (!game.seenWelcome) {
+      setTimeout(() => {
+        if (inTissueApp && !game.seenWelcome) showWelcome();
+      }, 450);
+    }
+  }
+
+  function returnToHomeMenu() {
+    inTissueApp = false;
+    deselect();
+    closeModal();
+    setMenu(false);
+    setParts(false);
+    const home = document.getElementById('home-menu');
+    home.classList.remove('home-hidden');
+    home.scrollTop = 0;
+  }
+
+  // ========== ฉากพื้นหลังป่าดิบชื้น Pixel Art เคลื่อนไหว (AMPLANT Menu) ==========
+  (function initPixelForest() {
+    const canvas = document.getElementById('forest-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = 480, H = 270; // ความละเอียด Pixel Art 16:9 คมชัดสไตล์เกมคลาสสิก
+    canvas.width = W;
+    canvas.height = H;
+
+    const mkLayer = () => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      return { c, g };
+    };
+
+    const farLayer = mkLayer();
+    const midLayer = mkLayer();
+    const foreLayer = mkLayer();
+
+    const px = (g, x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+
+    // วาดใบเฟิร์นสไตล์ Pixel Art
+    function drawFern(g, bx, by, len, angle, scale = 1, flip = 1) {
+      const steps = Math.floor(len * scale);
+      for (let i = 0; i < steps; i++) {
+        const t = i / steps;
+        const curve = angle + Math.sin(t * 2.2) * 0.25 * flip;
+        const x = bx + Math.cos(curve) * i * flip;
+        const y = by + Math.sin(curve) * i;
+        px(g, x, y, 2, 2, t < 0.4 ? '#2d6a3e' : '#52a347');
+        if (i > 3 && i % 2 === 0) {
+          const leafW = Math.sin(t * Math.PI) * 8 * scale;
+          const nx = -Math.sin(curve) * flip;
+          const ny = Math.cos(curve);
+          for (let k = 1; k <= leafW; k++) {
+            const col = k > leafW * 0.65 ? '#8cd152' : (k % 2 === 0 ? '#469443' : '#2b6137');
+            px(g, x + nx * k, y + ny * k, 2, 1, col);
+            px(g, x - nx * k, y - ny * k, 2, 1, col);
+          }
+        }
+      }
+    }
+
+    // วาดพุ่มใบไม้ด้านบน
+    function drawCanopyCluster(g, cx, cy, rx, ry, seed) {
+      const r = rng(seed);
+      const colors = ['#153827', '#1f4f32', '#2d6e3e', '#469443', '#6db84b', '#9be05a'];
+      for (let i = 0; i < rx * ry * 0.16; i++) {
+        const a = r() * Math.PI * 2;
+        const d = Math.sqrt(r());
+        const x = cx + Math.cos(a) * rx * d;
+        const y = cy + Math.sin(a) * ry * d;
+        const light = clamp01(1 - (y - (cy - ry)) / (ry * 2.1) + (r() - 0.5) * 0.35);
+        const ci = Math.min(colors.length - 1, Math.floor(light * colors.length));
+        px(g, x, y, 3 + Math.floor(r() * 4), 2 + Math.floor(r() * 3), colors[ci]);
+      }
+    }
+
+    // วาดดอกเห็ดป่า Pixel Art
+    function drawMushroom(g, x, y, s = 1) {
+      px(g, x - 1 * s, y - 5 * s, 3 * s, 5 * s, '#e8dcc5');
+      px(g, x, y - 5 * s, 1 * s, 5 * s, '#c4b193');
+      px(g, x - 5 * s, y - 8 * s, 11 * s, 3 * s, '#a86438');
+      px(g, x - 4 * s, y - 10 * s, 9 * s, 2 * s, '#c9824b');
+      px(g, x - 2 * s, y - 11 * s, 5 * s, 1 * s, '#e3a66b');
+      px(g, x - 3 * s, y - 9 * s, 1 * s, 1 * s, '#f7ebd7');
+      px(g, x + 2 * s, y - 8 * s, 1 * s, 1 * s, '#f7ebd7');
+    }
+
+    // --- 1. เลเยอร์ไกล: ท้องฟ้า แสงสว่าง ภูเขาและป่าหมอก ---
+    (function buildFar() {
+      const g = farLayer.g;
+      const sky = g.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#183d2c');
+      sky.addColorStop(0.32, '#5a8f5e');
+      sky.addColorStop(0.55, '#c7e39c');
+      sky.addColorStop(0.75, '#437352');
+      sky.addColorStop(1, '#163326');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, W, H);
+
+      // แสงอาทิตย์ฟุ้งตรงช่องยอดไม้
+      const sun = g.createRadialGradient(275, 42, 4, 275, 58, 120);
+      sun.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
+      sun.addColorStop(0.45, 'rgba(217, 249, 157, 0.42)');
+      sun.addColorStop(1, 'rgba(134, 239, 172, 0)');
+      g.fillStyle = sun;
+      g.fillRect(0, 0, W, H);
+
+      // ทิวเขาไกลในหมอก
+      for (let x = 0; x < W; x += 2) {
+        const h1 = 128 + Math.sin(x * 0.015) * 18 + Math.cos(x * 0.037) * 8;
+        px(g, x, h1, 2, H - h1, '#79a882');
+        const h2 = 144 + Math.sin(x * 0.02 + 1.4) * 14 + Math.cos(x * 0.05) * 6;
+        px(g, x, h2, 2, H - h2, '#588a68');
+      }
+
+      // เงาต้นไม้ไกลๆ ในหมอก
+      [35, 85, 145, 200, 245, 315, 365, 425, 455].forEach((tx, idx) => {
+        const tw = 6 + (idx % 3) * 3;
+        px(g, tx, 30, tw, 170, idx % 2 === 0 ? '#497a5c' : '#3a694e');
+      });
+    })();
+
+    // --- 2. เลเยอร์กลาง: ต้นไม้ชั้นกลาง เนินดิน ลำธาร และขอนไม้ล้มตรงกลาง ---
+    (function buildMid() {
+      const g = midLayer.g;
+      // ต้นไม้ชั้นกลางฝั่งซ้ายและขวา
+      [[125, 16, 175], [175, 10, 165], [325, 14, 175], [375, 12, 170]].forEach(([tx, tw, th]) => {
+        px(g, tx, 20, tw, th, '#284a36');
+        px(g, tx + tw - 3, 20, 3, th, '#3d6b47');
+        drawCanopyCluster(g, tx + tw / 2, 34, 48, 26, tx * 13);
+      });
+
+      // เนินดินและมอสตรงกลาง
+      for (let x = 0; x < W; x += 2) {
+        const y = 178 + Math.sin((x - 240) * 0.014) * 22 + Math.cos(x * 0.04) * 4;
+        px(g, x, y, 2, H - y, '#244730');
+        px(g, x, y, 2, 5, '#4c8f44');
+        if (x % 6 === 0) px(g, x, y - 1, 2, 2, '#7bc452');
+      }
+
+      // โขดหินและลำธารเล็กๆ ใต้ขอนไม้
+      for (let x = 185; x < 310; x += 2) {
+        const wy = 204 + Math.sin(x * 0.08) * 2;
+        px(g, x, wy, 2, 10, '#3b7375');
+        if (x % 8 === 0) px(g, x, wy + 2, 4, 1, '#8fd3cc');
+      }
+      // ก้อนหินริมลำธาร
+      [[175, 194, 24, 14], [305, 192, 28, 16], [332, 198, 18, 12]].forEach(([rx, ry, rw, rh]) => {
+        px(g, rx, ry, rw, rh, '#465e59');
+        px(g, rx + 2, ry + 1, rw - 6, 4, '#6b877f');
+        px(g, rx + 3, ry, rw - 8, 2, '#5a9e4b');
+      });
+
+      // ขอนไม้ล้มพาดตรงกลางภาพ (เหมือนภาพอ้างอิง)
+      const logStartX = 198, logStartY = 196, logLen = 96;
+      for (let i = 0; i < logLen; i += 2) {
+        const lx = logStartX + i;
+        const ly = logStartY - i * 0.24;
+        px(g, lx, ly, 3, 14, '#5c3b24');
+        px(g, lx, ly + 2, 3, 4, '#7a5032');
+        px(g, lx, ly + 10, 3, 4, '#3d2516');
+        // มอสสีเขียวบนขอนไม้
+        if (i % 4 === 0 || (i > 20 && i < 65)) {
+          px(g, lx, ly - 2, 3, 4, '#4d9442');
+          if (i % 6 === 0) px(g, lx, ly - 3, 2, 2, '#87cf55');
+        }
+      }
+      // หน้าตัดขอนไม้
+      px(g, logStartX + logLen, logStartY - logLen * 0.24 + 1, 7, 12, '#9e6f47');
+      px(g, logStartX + logLen + 2, logStartY - logLen * 0.24 + 3, 3, 7, '#6b4428');
+
+      // เฟิร์นชั้นกลาง
+      drawFern(g, 155, 188, 26, -0.55, 0.9, 1);
+      drawFern(g, 168, 192, 22, -0.35, 0.85, 1);
+      drawFern(g, 330, 186, 26, -0.5, 0.9, -1);
+      drawFern(g, 315, 194, 20, -0.3, 0.8, -1);
+    })();
+
+    // --- 3. เลเยอร์หน้า: ต้นไม้ใหญ่ซ้าย-ขวา รากแขนง มอส เฟิร์น เห็ด และดอกไม้ป่า ---
+    (function buildFore() {
+      const g = foreLayer.g;
+
+      // ฟังก์ชันวาดต้นไม้ใหญ่หน้าฉาก
+      function drawGiantTree(baseX, dir) {
+        // ลำต้นหลัก + เปลือกไม้มีมิติ
+        for (let y = 0; y < 235; y += 2) {
+          const t = y / 235;
+          const flare = Math.pow(t, 2.4) * 34;
+          const curve = Math.sin(t * 3.1) * 6 * dir;
+          const w = 34 + flare;
+          const x = baseX + curve - (dir === 1 ? 10 : w - 10);
+          px(g, x, y, w, 2, '#3d2516');
+          px(g, x + (dir === 1 ? w * 0.45 : 4), y, w * 0.45, 2, '#593722');
+          if (y % 6 === 0) px(g, x + w * 0.6, y, 3, 4, '#754b2f');
+          // มอสเกาะตามเปลือกไม้
+          if ((y > 40 && y < 190 && (y + baseX) % 10 < 5) || t > 0.72) {
+            const mx = dir === 1 ? x + w - 7 : x + 1;
+            px(g, mx, y, 7, 3, '#3b7a3c');
+            px(g, mx + 1, y, 4, 2, '#6eb84c');
+          }
+        }
+
+        // กิ่งใหญ่ยื่นเข้าหากลางภาพ
+        for (let i = 0; i < 82; i += 2) {
+          const bx = baseX + i * dir;
+          const by = 82 - Math.sin((i / 82) * 1.4) * 28;
+          const bw = Math.max(4, 15 - i * 0.13);
+          px(g, bx, by, 3, bw, '#3d2516');
+          px(g, bx, by, 3, Math.max(2, bw * 0.35), '#4e9143');
+          if (i % 8 === 0) px(g, bx, by - 2, 4, 3, '#83cc54');
+        }
+
+        // รากแขนงเลื้อยลงพื้นดิน
+        for (let r = 0; r < 4; r++) {
+          const len = 58 + r * 18;
+          for (let i = 0; i < len; i += 2) {
+            const rx = baseX + (i * 0.95 + r * 6) * dir;
+            const ry = 202 + r * 7 + Math.sin(i * 0.09 + r) * 5 + i * 0.28;
+            const rw = Math.max(3, 11 - i * 0.1);
+            px(g, rx, ry, 3, rw, '#4a2e1b');
+            px(g, rx, ry, 3, 3, '#589c46');
+          }
+        }
+
+        // เฟิร์นเกาะบนลำต้นและกิ่ง
+        drawFern(g, baseX + 12 * dir, 125, 24, -0.45, 0.95, dir);
+        drawFern(g, baseX + 10 * dir, 132, 20, 0.15, 0.85, dir);
+        drawFern(g, baseX - 6 * dir, 148, 22, -0.35, 0.9, -dir);
+      }
+
+      drawGiantTree(66, 1);
+      drawGiantTree(414, -1);
+
+      // พุ่มใบไม้หนาทึบด้านบนซ้าย-ขวา
+      drawCanopyCluster(g, 55, 16, 95, 36, 11);
+      drawCanopyCluster(g, 145, 10, 75, 28, 22);
+      drawCanopyCluster(g, 425, 16, 95, 36, 33);
+      drawCanopyCluster(g, 335, 10, 75, 28, 44);
+
+      // พื้นดินหน้าฉาก ตะไคร่น้ำ ดอกไม้ป่า และเห็ด
+      for (let x = 0; x < W; x += 2) {
+        const edge = Math.pow(Math.abs(x - 240) / 240, 1.7) * 18;
+        const gy = 236 - edge + Math.sin(x * 0.06) * 3;
+        px(g, x, gy, 2, H - gy, '#162b1e');
+        px(g, x, gy, 2, 6, '#366e39');
+        if (x % 4 === 0) px(g, x, gy - 2, 2, 3, '#63ad49');
+        // ดอกไม้ป่าสีฟ้าและส้มเล็กๆ
+        if (x % 22 === 0 && Math.abs(x - 240) > 40) {
+          px(g, x, gy - 3, 2, 2, x % 44 === 0 ? '#67e8f9' : '#fb923c');
+        }
+      }
+
+      // กอเฟิร์นใหญ่ด้านหน้าซ้ายและขวา (เหมือนภาพอ้างอิง)
+      drawFern(g, 28, 255, 48, -0.78, 1.15, 1);
+      drawFern(g, 36, 258, 44, -0.42, 1.1, 1);
+      drawFern(g, 44, 262, 38, -0.12, 1.0, 1);
+      drawFern(g, 18, 252, 36, -1.08, 0.95, 1);
+
+      drawFern(g, 452, 255, 48, -0.78, 1.15, -1);
+      drawFern(g, 444, 258, 44, -0.42, 1.1, -1);
+      drawFern(g, 436, 262, 38, -0.12, 1.0, -1);
+
+      // เห็ดป่าขึ้นตามรากไม้ซ้าย-ขวา
+      drawMushroom(g, 114, 232, 1.2);
+      drawMushroom(g, 123, 235, 0.9);
+      drawMushroom(g, 106, 236, 0.8);
+      drawMushroom(g, 368, 231, 1.2);
+      drawMushroom(g, 359, 235, 0.9);
+    })();
+
+    // --- องค์ประกอบเคลื่อนไหวแบบเรียลไทม์ ---
+    const rand = rng(99);
+    // เถาวัลย์ห้อยจากกิ่งไม้ที่แกว่งตามลม
+    const vines = [
+      { x: 42, y: 38, len: 46, phase: 0.2 },
+      { x: 96, y: 68, len: 38, phase: 1.4 },
+      { x: 118, y: 64, len: 52, phase: 2.3 },
+      { x: 138, y: 60, len: 34, phase: 0.9 },
+      { x: 342, y: 60, len: 36, phase: 1.8 },
+      { x: 364, y: 64, len: 50, phase: 2.9 },
+      { x: 386, y: 68, len: 40, phase: 0.5 },
+      { x: 438, y: 36, len: 48, phase: 2.1 }
+    ];
+
+    // ละอองแสง / หิ่งห้อยเรืองแสงสีทองและเขียวอ่อน
+    const fireflies = Array.from({ length: 34 }, () => ({
+      x: rand() * W,
+      y: 35 + rand() * 200,
+      vx: (rand() - 0.5) * 6,
+      vy: -2 - rand() * 5,
+      phase: rand() * Math.PI * 2,
+      size: rand() > 0.65 ? 2 : 1,
+      gold: rand() > 0.35
+    }));
+
+    // ใบไม้ปลิวร่วงช้าๆ ตามสายลม
+    const fallingLeaves = Array.from({ length: 12 }, () => ({
+      x: 70 + rand() * 340,
+      y: rand() * H,
+      speedY: 7 + rand() * 8,
+      sway: 12 + rand() * 14,
+      phase: rand() * Math.PI * 2,
+      col: rand() > 0.5 ? '#84cc16' : '#4ade80'
+    }));
+
+    // Parallax ตามตำแหน่งเมาส์
+    let mx = 0, my = 0, tx = 0, ty = 0;
+    window.addEventListener('pointermove', e => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    let lastFrame = 0;
+    function renderForest(now) {
+      requestAnimationFrame(renderForest);
+      // หยุดวาดเมื่อปิดหน้าเมนูแล้ว เพื่อประหยัดพลังงานและให้โมเดล 3D ลื่นไหลสูงสุด
+      if (inTissueApp) return;
+      if (now - lastFrame < 32) return; // ล็อก ~30fps ให้ได้อารมณ์ Pixel Art นุ่มนวล
+      const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.033);
+      lastFrame = now;
+      const t = now * 0.001;
+
+      mx += (tx - mx) * 0.06;
+      my += (ty - my) * 0.06;
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. วาดเลเยอร์ไกล (ขยับน้อยสุด)
+      const farX = -mx * 3 + Math.sin(t * 0.25) * 1.5;
+      const farY = -my * 2;
+      ctx.drawImage(farLayer.c, farX - 4, farY - 3, W + 8, H + 6);
+
+      // 2. วาดลำแสงแดด (God Rays) ส่องเฉียงลงมาจากยอดไม้และกะพริบเบาๆ
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const rays = [
+        { x1: 255, x2: 145, w1: 18, w2: 56, phase: 0.0 },
+        { x1: 278, x2: 195, w1: 24, w2: 74, phase: 1.3 },
+        { x1: 302, x2: 248, w1: 16, w2: 52, phase: 2.5 },
+        { x1: 322, x2: 295, w1: 12, w2: 40, phase: 3.7 }
+      ];
+      rays.forEach(r => {
+        const pulse = 0.09 + 0.05 * Math.sin(t * 1.15 + r.phase);
+        const shift = Math.sin(t * 0.6 + r.phase) * 3 - mx * 5;
+        const grad = ctx.createLinearGradient(r.x1, 20, r.x2, 235);
+        grad.addColorStop(0, `rgba(254, 249, 195, ${pulse * 1.7})`);
+        grad.addColorStop(0.55, `rgba(217, 249, 157, ${pulse})`);
+        grad.addColorStop(1, 'rgba(134, 239, 172, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(r.x1 + shift, 18);
+        ctx.lineTo(r.x1 + r.w1 + shift, 18);
+        ctx.lineTo(r.x2 + r.w2 + shift * 1.3, 240);
+        ctx.lineTo(r.x2 + shift * 1.3, 240);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 3. วาดเลเยอร์กลาง (ขยับปานกลาง)
+      const midX = -mx * 7 + Math.sin(t * 0.35 + 1) * 2;
+      const midY = -my * 4;
+      ctx.drawImage(midLayer.c, midX - 8, midY - 5, W + 16, H + 10);
+
+      // 4. วาดเลเยอร์หน้า (ต้นไม้ใหญ่ซ้าย-ขวา ขยับมากสุด)
+      const foreX = -mx * 13;
+      const foreY = -my * 7;
+      ctx.drawImage(foreLayer.c, foreX - 14, foreY - 8, W + 28, H + 16);
+
+      // 5. วาดเถาวัลย์แกว่งตามลมบนเลเยอร์หน้า
+      vines.forEach(v => {
+        const sway = Math.sin(t * 1.5 + v.phase) * 4.5;
+        for (let i = 0; i < v.len; i += 2) {
+          const ratio = i / v.len;
+          const vx = v.x + foreX + sway * ratio * ratio;
+          const vy = v.y + foreY + i;
+          px(ctx, vx, vy, 2, 2, i % 6 === 0 ? '#7bc950' : '#3a783b');
+          if (i % 8 === 0) px(ctx, vx + (i % 16 === 0 ? 2 : -2), vy, 2, 2, '#5ca847');
+        }
+      });
+
+      // 6. วาดใบไม้ปลิวร่วงช้าๆ
+      fallingLeaves.forEach(lf => {
+        lf.y += lf.speedY * dt;
+        if (lf.y > H + 6) {
+          lf.y = -6;
+          lf.x = 60 + rand() * 360;
+        }
+        const lx = lf.x + Math.sin(t * 1.6 + lf.phase) * lf.sway + foreX * 0.7;
+        const tilt = Math.sin(t * 3.5 + lf.phase) > 0 ? 1 : 0;
+        px(ctx, lx, lf.y, 3, 2, lf.col);
+        px(ctx, lx + (tilt ? 2 : -1), lf.y + 1, 2, 1, '#bef264');
+      });
+
+      // 7. วาดหิ่งห้อยและละอองสปอร์เรืองแสง
+      fireflies.forEach(f => {
+        f.x += (f.vx + Math.sin(t * 0.9 + f.phase) * 4) * dt;
+        f.y += f.vy * dt;
+        if (f.y < 20) f.y = H - 25;
+        if (f.x < 10) f.x = W - 10;
+        if (f.x > W - 10) f.x = 10;
+
+        const glow = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.6 + f.phase));
+        const fx = f.x + midX * 0.8;
+        const fy = f.y + midY * 0.8;
+        ctx.fillStyle = f.gold ? `rgba(254, 240, 138, ${glow * 0.28})` : `rgba(163, 230, 53, ${glow * 0.28})`;
+        ctx.fillRect(Math.round(fx - 1), Math.round(fy - 1), f.size + 2, f.size + 2);
+        ctx.fillStyle = f.gold ? `rgba(254, 249, 195, ${glow})` : `rgba(217, 249, 157, ${glow})`;
+        ctx.fillRect(Math.round(fx), Math.round(fy), f.size, f.size);
+      });
+    }
+
+    requestAnimationFrame(renderForest);
+  })();
+
+  // ========== โหลดฉาก ==========
+  function loadScene(sceneName) {
+    currentScene = sceneName;
+    clearTimeout(readTimer);
+
+    disposeTree(sceneGroup);
+    sceneGroup.clear();
+    particles = [];
+    animators = [];
+    highlighted = [];
+    dimmed.clear();
+    selectedPart = null;
+    partInfo = {};
+    partIndex = {};
+    sceneData[sceneName].parts.forEach(p => { partIndex[p.id] = p; });
+    document.getElementById('info-panel').classList.add('hidden');
+
+    const grid = new THREE.GridHelper(44, 44, 0x166534, 0x1e293b);
+    grid.position.y = -3.2;
+    sceneGroup.add(grid);
+
+    let result = {};
+    switch (sceneName) {
+      case 'organs': result = createOrgansScene(); break;
+      case 'cellwall': result = createCellWallScene(); break;
+      case 'meristem': result = createMeristemScene(); break;
+      case 'dermal': result = createDermalScene(); break;
+      case 'ground': result = createGroundScene(); break;
+      case 'vascular': result = createVascularScene(); break;
+      case 'comparison': result = createComparisonScene(); break;
+    }
+
+    computeAnchors((result && result.labels) || {});
+    buildLabels();
+    applyWireframe();
+    setAnimation(animationActive);
+    document.getElementById('scene-title').textContent = sceneData[sceneName].title;
+    document.getElementById('m-pill-t').textContent = sceneData[sceneName].title.split(/[:(]/)[0].trim();
+    document.body.classList.remove('has-info', 'm-parts-open');
+    updatePartsList();
+    resetCamera();
+    updateHUD();
+  }
+
+  // === 0. ส่วนต่าง ๆ ของพืชดอก ===
+  function createOrgansScene() {
+    const data = sceneData.organs;
+    const col = id => data.parts.find(p => p.id === id).color;
+
+    const soil = mk(new THREE.BoxGeometry(5.4, 2.8, 2.6), glass(0x7c5a3a, 0.3, { tex: 'cork', rep: [3, 2], bump: 1 }), 0, -1.6, 0);
+    withEdges(soil, 0xb08968, 0.4);
+    sceneGroup.add(soil);
+
+    const rootMat = mat(col('root'), { tex: 'fiber', rep: [2, 2], bump: 1.3, roughness: 0.8 });
+    const tap = mk(new THREE.ConeGeometry(0.2, 2.5, 16), rootMat, 0, -1.45, 0);
+    tap.rotation.x = Math.PI;
+    add(sceneGroup, tap, 'root');
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.4, y = -0.55 - (i % 4) * 0.38, L = 1.1 - (i % 4) * 0.1;
+      const dir = new THREE.Vector3(Math.cos(a) * 0.85, -0.45, Math.sin(a) * 0.85).normalize();
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.06, L, 8), rootMat);
+      r.quaternion.setFromUnitVectors(up, dir);
+      r.position.set(0, y, 0).addScaledVector(dir, 0.15 + L / 2);
+      add(sceneGroup, r, 'root');
+    }
+
+    add(sceneGroup, mk(new THREE.CylinderGeometry(0.11, 0.15, 2.7, 20), glass(col('stem'), 0.6, { depthWrite: true, tex: 'fiber', rep: [1, 3], bump: 1.1, roughness: 0.5 }), 0, 1.15, 0), 'stem');
+    const branch = add(sceneGroup, mk(new THREE.CylinderGeometry(0.045, 0.06, 1.6, 10), mat(col('stem'), { tex: 'fiber', bump: 1 }), 0.85, 1.9, 0), 'stem');
+    branch.rotation.z = Math.PI / 2;
+
+    const leafMat = mat(col('leaf'), { roughness: 0.65, tex: 'cells', rep: [3, 2], bump: 0.9 });
+    const leaves = [[-1, 0.5, 0.3], [-1, 1.3, 0.3], [1, 0.4, -0.15]].map(([s, y, tilt], i) => {
+      const lp = new THREE.Group();
+      lp.position.set(0, y, 0);
+      sceneGroup.add(lp);
+      const m = mk(new THREE.SphereGeometry(1, 24, 14), leafMat, s * 1.05, 0.12, 0);
+      m.scale.set(1.0, 0.06, 0.38);
+      m.rotation.z = s * tilt;
+      add(lp, m, 'leaf');
+      return { lp, i };
+    });
+
+    const fl = new THREE.Group();
+    fl.position.set(0, 2.65, 0);
+    fl.rotation.x = 0.6;
+    sceneGroup.add(fl);
+    const petalMat = mat(col('flower'), { roughness: 0.5, tex: 'cellsFine', bump: 0.7 });
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4;
+      const petal = mk(new THREE.SphereGeometry(1, 18, 12), petalMat, Math.cos(a) * 0.44, 0.04, Math.sin(a) * 0.44);
+      petal.scale.set(0.34, 0.07, 0.17);
+      petal.rotation.y = -a;
+      petal.rotation.z = 0.22;
+      add(fl, petal, 'flower');
+    }
+    add(fl, mk(new THREE.SphereGeometry(0.17, 20, 16), mat(0xfacc15, { tex: 'cellsFine', bump: 1 }), 0, 0.06, 0), 'flower');
+
+    const fp = new THREE.Group();
+    fp.position.set(1.65, 1.9, 0);
+    sceneGroup.add(fp);
+    add(fp, mk(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 8), mat(0x65a30d, { tex: 'fiber' }), 0, -0.2, 0), 'fruit');
+    add(fp, mk(new THREE.SphereGeometry(0.5, 28, 22), glass(col('fruit'), 0.55, { tex: 'cellsFine', bump: 0.9 }), 0, -0.85, 0), 'fruit');
+    [[-0.14, -0.8, 0.1], [0.15, -0.95, 0.05], [0.0, -0.7, -0.15]].forEach(([x, y, z]) => {
+      const seed = mk(new THREE.SphereGeometry(0.1, 12, 10), mat(0x78350f, { bump: 1 }), x, y, z);
+      seed.scale.set(0.6, 1, 0.5);
+      add(fp, seed, 'fruit');
+    });
+
+    const waters = [];
+    for (let i = 0; i < 8; i++) {
+      const w = mk(new THREE.SphereGeometry(0.05, 10, 10), mat(0x38bdf8, { emissiveIntensity: 0.7 }), 0, 0, 0);
+      sceneGroup.add(w);
+      particles.push(w);
+      waters.push({ w, off: i / 8, dx: ((i % 3) - 1) * 0.04, dz: ((i % 2) ? 1 : -1) * 0.03 });
+    }
+
+    animators.push({
+      update(t) {
+        leaves.forEach(({ lp, i }) => { lp.rotation.z = 0.06 * Math.sin(t * 1.7 + i * 1.3); });
+        fl.rotation.y = t * 0.3;
+        fl.scale.setScalar(1 + 0.04 * Math.sin(t * 2));
+        fp.rotation.z = 0.08 * Math.sin(t * 1.2);
+        waters.forEach(({ w, off, dx, dz }) => { const ph = (t * 0.22 + off) % 1; w.position.set(dx, -1.8 + ph * 4.1, dz); });
+      },
+      reset() {
+        leaves.forEach(({ lp }) => { lp.rotation.z = 0; });
+        fl.rotation.y = 0; fl.scale.setScalar(1); fp.rotation.z = 0;
+      }
+    });
+
+    return { labels: { root: [1.9, -2.3, 0], stem: [0.65, 1.0, 0], leaf: [-1.5, 1.8, 0], flower: [0, 3.5, 0], fruit: [2.6, 1.25, 0] } };
+  }
+
+  // === 0.5 ผนังเซลล์พืช ===
+  function createCellWallScene() {
+    const data = sceneData.cellwall;
+    const col = id => data.parts.find(p => p.id === id).color;
+    const H = 3.2, D = 1.7;
+    const slab = (w, x, material, part) => withEdges(add(sceneGroup, mk(new THREE.BoxGeometry(w, H, D), material, x, 0, 0), part), 0x0f172a, 0.5);
+
+    slab(0.14, 0, mat(col('ml'), { tex: 'grain', bump: 0.8, emissiveIntensity: 0.14 }), 'ml');
+
+    const nuclei = [], chloros = [];
+    [-1, 1].forEach(s => {
+      let x = 0.07;
+      slab(0.3, s * (x + 0.15), mat(col('primary'), { tex: 'fiber', rep: [1, 2], bump: 1.4 }), 'primary');
+      x += 0.3;
+      [0xb45309, 0x92400e, 0xa16207].forEach(c => {
+        slab(0.19, s * (x + 0.095), mat(c, { tex: 'bands', bump: 1.2 }), 'secondary');
+        x += 0.19;
+      });
+      const lw = 2.0, cx = s * (x + lw / 2);
+      sceneGroup.add(mk(new THREE.BoxGeometry(lw, H - 0.1, D - 0.1), glass(0x86efac, 0.12, { roughness: 0.2 }), cx, 0, 0));
+      const nuc = mk(new THREE.SphereGeometry(0.28, 20, 16), mat(0x6366f1, { emissiveIntensity: 0.2, tex: 'grain' }), cx, 0.3, 0);
+      sceneGroup.add(nuc);
+      nuclei.push({ m: nuc, y: 0.3 });
+      for (let i = 0; i < 5; i++) {
+        const c = mk(new THREE.SphereGeometry(0.09, 12, 10), mat(0x22c55e, { emissiveIntensity: 0.25 }), cx, 0, 0);
+        c.scale.set(1.6, 1, 1);
+        sceneGroup.add(c);
+        particles.push(c);
+        chloros.push({ c, cx, i });
+      }
+    });
+
+    animators.push({
+      update(t) {
+        nuclei.forEach((n, k) => { n.m.position.y = n.y + 0.06 * Math.sin(t * 1.5 + k * 2); });
+        chloros.forEach(({ c, cx, i }) => {
+          const a = t * 0.5 + i * 1.26;
+          c.position.set(cx + Math.cos(a) * 0.72, 0.3 + Math.sin(a) * 1.0, Math.sin(a * 1.3) * 0.45);
+        });
+      },
+      reset() { nuclei.forEach(n => { n.m.position.y = n.y; }); }
+    });
+
+    return { labels: { secondary: [-0.66, 1.75, 0], primary: [0.2, 2.3, 0], ml: [0, -1.95, 0] } };
+  }
+
+  // === 1. เนื้อเยื่อเจริญ ===
+  function createMeristemScene() {
+    const data = sceneData.meristem;
+    const col = id => data.parts.find(p => p.id === id).color;
+
+    const plant = new THREE.Group();
+    plant.position.x = -2.4;
+    sceneGroup.add(plant);
+
+    const stem = mk(new THREE.CylinderGeometry(0.12, 0.15, 5, 16), mat(0x90be6d, { tex: 'fiber', rep: [1, 3], bump: 1 }), 0, -0.5, 0);
+    plant.add(stem);
+
+    const leafMat = mat(0x4ade80, { roughness: 0.7, tex: 'cells', rep: [3, 2], bump: 0.9 });
+    [[-1.2, -1], [-1.2, 1], [1.0, 1], [1.0, -1]].forEach(([y, s]) => {
+      const leaf = mk(new THREE.SphereGeometry(1, 20, 12), leafMat, s * 0.95, y + 0.12, 0);
+      leaf.scale.set(0.8, 0.07, 0.3);
+      leaf.rotation.z = s * 0.28;
+      plant.add(leaf);
+    });
+
+    const apical = add(plant, mk(new THREE.SphereGeometry(0.35, 32, 32), mat(col('apical'), { emissiveIntensity: 0.15, tex: 'cellsFine', rep: [2, 1], bump: 0.9 }), 0, 2.15, 0), 'apical');
+    [-1, 1].forEach(s => {
+      const bud = mk(new THREE.ConeGeometry(0.12, 0.45, 12), mat(0xbbf7d0), s * 0.3, 2.0, 0);
+      bud.rotation.z = -s * 0.6;
+      add(plant, bud, 'apical');
+    });
+
+    const rootTip = add(plant, mk(new THREE.SphereGeometry(0.17, 24, 24), mat(col('apical'), { emissiveIntensity: 0.15, tex: 'cellsFine', rep: [2, 1], bump: 0.9 }), 0, -3.05, 0), 'apical');
+    const rootCap = mk(new THREE.ConeGeometry(0.17, 0.6, 16), mat(0xd6c9a8, { roughness: 0.85, tex: 'fiber', rep: [2, 2], bump: 1.2 }), 0, -3.4, 0);
+    rootCap.rotation.x = Math.PI;
+    plant.add(rootCap);
+    [-1, 1].forEach(s => {
+      const side = mk(new THREE.CylinderGeometry(0.03, 0.05, 0.9, 8), mat(0xd6c9a8, { roughness: 0.85, tex: 'fiber', rep: [2, 2], bump: 1.2 }), s * 0.35, -2.55, 0);
+      side.rotation.z = s * 0.7;
+      plant.add(side);
+    });
+
+    const collars = [-1.2, 1.0].map(y =>
+      add(plant, mk(new THREE.CylinderGeometry(0.23, 0.23, 0.34, 24), mat(col('intercalary'), { tex: 'bands', bump: 1 }), 0, y, 0), 'intercalary'));
+
+    [-2.0, -0.1].forEach(y => {
+      add(plant, mk(new THREE.CylinderGeometry(0.21, 0.21, 1.1, 32, 1, true), glass(col('lateral'), 0.55, { side: THREE.DoubleSide }), 0, y, 0), 'lateral');
+    });
+
+    const cs = new THREE.Group();
+    cs.position.set(1.55, -1.9, 0);
+    plant.add(cs);
+    [
+      [0.72, 0.10, 0x92400e, null],
+      [0.58, 0.12, 0x60a5fa, null],
+      [0.50, 0.14, col('lateral'), 'lateral'],
+      [0.46, 0.16, 0xf87171, null],
+      [0.14, 0.18, 0x86efac, null]
+    ].forEach(([r, h, c, part]) => {
+      const disc = mk(new THREE.CylinderGeometry(r, r, h, 36), mat(c, { tex: c === 0x92400e ? 'cork' : 'cellsFine', bump: 1 }));
+      disc.rotation.x = Math.PI / 2;
+      if (part) add(cs, disc, part); else cs.add(disc);
+    });
+
+    const cells = new THREE.Group();
+    cells.position.set(3.2, 0.3, 0);
+    sceneGroup.add(cells);
+    const nuclei = [];
+    for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) for (let iz = 0; iz < 2; iz++) {
+      const x = ix * 0.66, y = iy * 0.66, z = (iz - 0.5) * 0.66;
+      const box = add(cells, mk(new THREE.BoxGeometry(0.62, 0.62, 0.62), glass(col('cell'), 0.22, { roughness: 0.2 }), x, y, z), 'cell');
+      withEdges(box, 0xbfdbfe, 0.55);
+      const nuc = add(cells, mk(new THREE.SphereGeometry(0.15, 16, 16), mat(0x6366f1, { emissiveIntensity: 0.2 }), x, y, z), 'cell');
+      nuclei.push({ m: nuc, y });
+    }
+
+    const orbit = [];
+    for (let i = 0; i < 6; i++) {
+      const s = mk(new THREE.SphereGeometry(0.06, 12, 12), mat(0xbbf7d0, { emissiveIntensity: 0.5 }), 0, 2.15, 0);
+      s.visible = false;
+      plant.add(s);
+      particles.push(s);
+      orbit.push(s);
+    }
+    animators.push({
+      update(t) {
+        plant.rotation.z = Math.sin(t * 0.9) * 0.045;
+        cells.scale.setScalar(1 + 0.04 * Math.sin(t * 2.2));
+        apical.scale.setScalar(1 + 0.12 * Math.sin(t * 4));
+        rootTip.scale.setScalar(1 + 0.12 * Math.sin(t * 4 + 1));
+        collars.forEach((c, i) => { c.scale.y = 1 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + i * 1.5)); });
+        nuclei.forEach((n, i) => { n.m.position.y = n.y + 0.05 * Math.sin(t * 3 + i); });
+        orbit.forEach((s, i) => {
+          const a = t * 2.2 + i * Math.PI / 3;
+          s.position.set(Math.cos(a) * 0.55, 2.15 + 0.12 * Math.sin(t * 3 + i), Math.sin(a) * 0.55);
+        });
+      },
+      reset() {
+        plant.rotation.z = 0;
+        cells.scale.setScalar(1);
+        apical.scale.setScalar(1);
+        rootTip.scale.setScalar(1);
+        collars.forEach(c => { c.scale.y = 1; });
+        nuclei.forEach(n => { n.m.position.y = n.y; });
+      }
+    });
+
+    return { labels: { apical: [-2.4, 2.75, 0], lateral: [-0.85, -1.15, 0], intercalary: [-2.4, 1.55, 0] } };
+  }
+
+  // === 2. เนื้อเยื่อผิว ===
+  function createDermalScene() {
+    const data = sceneData.dermal;
+    const col = id => data.parts.find(p => p.id === id).color;
+
+    const leaf = new THREE.Group();
+    leaf.position.set(-2.4, 1.5, 0);
+    sceneGroup.add(leaf);
+
+    [-2.1, -1.5, -0.9, 0.9, 1.5, 2.1].forEach(x => {
+      const c = add(leaf, mk(new THREE.BoxGeometry(0.55, 0.4, 1.3), glass(col('epidermis'), 0.85, { depthWrite: true, tex: 'cells', bump: 1 }), x, 0, 0), 'epidermis');
+      withEdges(c, 0xfde68a, 0.6);
+      const n = mk(new THREE.SphereGeometry(0.1, 14, 14), mat(0xd97706), x, 0, 0);
+      n.scale.set(1, 0.7, 1);
+      add(leaf, n, 'epidermis');
+    });
+
+    [-1.5, 1.5].forEach(x => {
+      add(leaf, mk(new THREE.BoxGeometry(1.9, 0.08, 1.34), glass(col('cuticle'), 0.8, { depthWrite: true, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }), x, 0.24, 0), 'cuticle');
+    });
+
+    const guards = [-1, 1].map(s => {
+      const g = add(leaf, mk(new THREE.CapsuleGeometry(0.17, 0.7, 8, 16), mat(col('stomata'), { emissiveIntensity: 0.14, tex: 'cellsFine', rep: [1, 2], bump: 0.9 }), s * 0.26, 0, 0), 'stomata');
+      g.rotation.x = Math.PI / 2;
+      return { g, s };
+    });
+
+    const trichomes = [[-1.95, 0.2, -0.22], [-1.25, -0.2, 0.18], [1.3, 0.15, -0.2], [2.0, -0.2, 0.25]].map(([x, z, tilt]) => {
+      const hair = add(leaf, mk(new THREE.ConeGeometry(0.06, 0.55, 8), mat(col('trichome'), { tex: 'fiber', bump: 1 }), x, 0.55, z), 'trichome');
+      hair.rotation.z = tilt;
+      return { hair, tilt };
+    });
+
+    leaf.add(mk(new THREE.SphereGeometry(0.4, 20, 16), glass(0x14532d, 0.5), 0, -0.5, 0));
+    [-1.8, -0.9, 0.9, 1.8].forEach((x, i) => {
+      const m = mk(new THREE.SphereGeometry(1, 18, 14), glass(0x4ade80, 0.5), x, -0.95, (i % 2 ? 0.1 : -0.1));
+      m.scale.set(0.45, 0.36, 0.5);
+      leaf.add(m);
+    });
+
+    const vapor = [];
+    for (let i = 0; i < 8; i++) {
+      const p = mk(new THREE.SphereGeometry(0.05, 10, 10), mat(0xe0f2fe, { transparent: true, opacity: 0.8, emissiveIntensity: 0.5 }), 0, 0.3, 0);
+      p.visible = false;
+      leaf.add(p);
+      particles.push(p);
+      vapor.push({ p, phase: i / 8, dx: (i % 3 - 1) * 0.08, dz: (i % 2 ? 1 : -1) * 0.1 });
+    }
+
+    const rootX = 3.4;
+    const rootMat = mat(0xe7c9a0, { roughness: 0.8, tex: 'fiber', rep: [2, 2], bump: 1.4 });
+    sceneGroup.add(mk(new THREE.CylinderGeometry(0.3, 0.3, 3.6, 24), rootMat, rootX, 0, 0));
+    sceneGroup.add(mk(new THREE.SphereGeometry(0.3, 20, 16), rootMat, rootX, -1.8, 0));
+    const hairMat = mat(col('roothair'), { emissiveIntensity: 0.15, tex: 'fiber', bump: 1 });
+    const hairGeo = new THREE.CylinderGeometry(0.012, 0.03, 1, 6);
+    const rand = rng(7);
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 48; i++) {
+      const a = rand() * Math.PI * 2;
+      const y = -1.5 + rand() * 3.0;
+      const L = 0.5 + rand() * 0.5;
+      const dir = new THREE.Vector3(Math.cos(a), -0.15 - rand() * 0.2, Math.sin(a)).normalize();
+      const h = new THREE.Mesh(hairGeo, hairMat);
+      h.scale.set(1, L, 1);
+      h.quaternion.setFromUnitVectors(up, dir);
+      h.position.set(rootX, y, 0).addScaledVector(dir, 0.28 + L / 2);
+      add(sceneGroup, h, 'roothair');
+    }
+
+    const drops = [];
+    for (let i = 0; i < 12; i++) {
+      const p = mk(new THREE.SphereGeometry(0.06, 10, 10), mat(0x7dd3fc, { emissiveIntensity: 0.5 }), rootX, 0, 0);
+      p.visible = false;
+      sceneGroup.add(p);
+      particles.push(p);
+      drops.push({ p, a: rand() * Math.PI * 2, y: -1.3 + rand() * 2.6, off: i / 12 });
+    }
+
+    const per = new THREE.Group();
+    per.position.set(-2.4, -1.6, 0);
+    sceneGroup.add(per);
+    const rows = [
+      { y: 0.56, h: 0.26, c: 0xb8865b }, { y: 0.28, h: 0.26, c: col('periderm') },
+      { y: 0.02, h: 0.20, c: 0xfcd34d }, { y: -0.24, h: 0.28, c: 0xbbf7d0 }
+    ];
+    const cambium = [];
+    rows.forEach((r, k) => {
+      for (let i = 0; i < 8; i++) {
+        const b = add(per, mk(new THREE.BoxGeometry(0.5, r.h, 0.9), mat(r.c, { roughness: 0.8, tex: k === 0 ? 'cork' : 'cells', bump: 1 }), (i - 3.5) * 0.52, r.y, 0), 'periderm');
+        withEdges(b, 0x1f2937, 0.4);
+        if (k === 2) cambium.push(b);
+      }
+    });
+
+    animators.push({
+      update(t) {
+        const open = 0.5 + 0.5 * Math.sin(t * 1.6);
+        trichomes.forEach(({ hair, tilt }, i) => { hair.rotation.z = tilt + 0.08 * Math.sin(t * 1.8 + i); });
+        guards.forEach(({ g, s }) => { g.position.x = s * (0.19 + 0.12 * open); });
+        vapor.forEach(({ p, phase, dx, dz }) => {
+          const ph = (t * 0.5 + phase) % 1;
+          p.position.set(dx * (1 + ph * 3), 0.3 + ph * 1.4, dz * ph);
+          p.material.opacity = (1 - ph) * open;
+        });
+        drops.forEach(({ p, a, y, off }) => {
+          const ph = (t * 0.35 + off) % 1;
+          const r = 1.6 - ph * 1.3;
+          p.position.set(rootX + Math.cos(a) * r, y, Math.sin(a) * r);
+          p.scale.setScalar(ph > 0.9 ? (1 - ph) * 10 : 1);
+        });
+        cambium.forEach((c, i) => { c.scale.y = 1 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.5 + i * 0.4)); });
+      },
+      reset() {
+        guards.forEach(({ g, s }) => { g.position.x = s * 0.26; });
+        trichomes.forEach(({ hair, tilt }) => { hair.rotation.z = tilt; });
+        cambium.forEach(c => { c.scale.y = 1; });
+      }
+    });
+
+    return { labels: { cuticle: [-3.9, 1.9, 0], stomata: [-2.4, 2.2, 0], epidermis: [-0.9, 1.9, 0], roothair: [3.4, 2.05, 0], trichome: [-4.35, 2.4, 0] } };
+  }
+
+  // === 3. เนื้อเยื่อพื้น ===
+  function createGroundScene() {
+    const data = sceneData.ground;
+    const col = id => data.parts.find(p => p.id === id).color;
+
+    const par = new THREE.Group();
+    par.position.set(-3.2, 0.3, 0);
+    sceneGroup.add(par);
+    const pivots = [];
+    const vacuoles = [];
+    const parCenters = [[0, 0]];
+    for (let k = 0; k < 6; k++) parCenters.push([Math.cos(k * Math.PI / 3), Math.sin(k * Math.PI / 3)]);
+    parCenters.forEach(([x, y], i) => {
+      const z = i === 0 ? 0 : (i % 2 ? 0.12 : -0.12);
+      const body = add(par, mk(new THREE.IcosahedronGeometry(0.5, 1), glass(col('parenchyma'), 0.32, { roughness: 0.2, tex: 'cellsFine', bump: 0.8 }), x, y, z), 'parenchyma');
+      withEdges(body, 0xbbf7d0, 0.45);
+      vacuoles.push(add(par, mk(new THREE.SphereGeometry(0.3, 18, 14), glass(0x67e8f9, 0.4), x, y, z), 'parenchyma'));
+      add(par, mk(new THREE.SphereGeometry(0.09, 12, 12), mat(0x15803d), x + 0.12, y + 0.05, z + 0.1), 'parenchyma');
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y, z);
+      par.add(pivot);
+      pivots.push(pivot);
+      for (let c = 0; c < 3; c++) {
+        const chl = mk(new THREE.SphereGeometry(0.065, 10, 10), mat(0x22c55e, { emissiveIntensity: 0.2 }), 0.38 * Math.cos(c * 2.1), 0.38 * Math.sin(c * 2.1), 0);
+        chl.scale.set(1.6, 1, 1);
+        add(pivot, chl, 'parenchyma');
+      }
+    });
+
+    const coll = new THREE.Group();
+    coll.position.set(0, 0.3, 0);
+    sceneGroup.add(coll);
+    const R = 0.5;
+    const hexCenters = [[0, 0]];
+    for (let k = 0; k < 6; k++) hexCenters.push([Math.sqrt(3) * R * Math.cos(k * Math.PI / 3), Math.sqrt(3) * R * Math.sin(k * Math.PI / 3)]);
+    const corners = new Map();
+    hexCenters.forEach(([x, y]) => {
+      const prism = add(coll, mk(new THREE.CylinderGeometry(R, R, 0.8, 6), glass(col('collenchyma'), 0.34, { depthWrite: true, tex: 'cells', bump: 0.9 }), x, y, 0), 'collenchyma');
+      prism.rotation.x = Math.PI / 2;
+      prism.scale.set(0.94, 1, 0.94);
+      add(coll, mk(new THREE.SphereGeometry(0.09, 12, 12), mat(0x92400e), x, y, 0), 'collenchyma');
+      for (let k = 0; k < 6; k++) {
+        const vx = x + R * Math.sin(k * Math.PI / 3);
+        const vy = y - R * Math.cos(k * Math.PI / 3);
+        corners.set(vx.toFixed(2) + ',' + vy.toFixed(2), [vx, vy]);
+      }
+    });
+    corners.forEach(([vx, vy]) => {
+      const t = add(coll, mk(new THREE.CylinderGeometry(0.075, 0.075, 0.84, 10), mat(0xf59e0b, { tex: 'fiber', bump: 1.2 }), vx, vy, 0), 'collenchyma');
+      t.rotation.x = Math.PI / 2;
+    });
+
+    const scl = new THREE.Group();
+    scl.position.set(3.2, 0.3, 0);
+    sceneGroup.add(scl);
+    [-0.68, -0.34, 0, 0.34, 0.68].forEach((x, i) => {
+      const y = i % 2 ? -0.25 : 0.25;
+      add(scl, mk(new THREE.CapsuleGeometry(0.15, 2.2, 6, 14), glass(col('sclerenchyma'), 0.75, { depthWrite: true, roughness: 0.6, tex: 'fiber', bump: 1.4 }), x, y, 0), 'sclerenchyma');
+      add(scl, mk(new THREE.CapsuleGeometry(0.045, 2.0, 4, 8), mat(0x374151), x, y, 0), 'sclerenchyma');
+    });
+    [-0.7, 0, 0.7].forEach(x => {
+      add(scl, mk(new THREE.DodecahedronGeometry(0.36), glass(0xd1d5db, 0.75, { depthWrite: true, roughness: 0.7, tex: 'cork', bump: 1.2 }), x, -2.0, 0), 'sclerenchyma');
+      add(scl, mk(new THREE.SphereGeometry(0.1, 10, 10), mat(0x374151), x, -2.0, 0), 'sclerenchyma');
+    });
+
+    animators.push({
+      update(t) {
+        pivots.forEach((p, i) => { p.rotation.z = t * 0.9 + i; });
+        vacuoles.forEach((v, i) => v.scale.setScalar(1 + 0.1 * Math.sin(t * 2 + i)));
+        coll.rotation.z = Math.sin(t * 1.3) * 0.1;
+        coll.position.y = 0.3 + 0.05 * Math.sin(t * 2.1);
+      },
+      reset() {
+        pivots.forEach(p => { p.rotation.z = 0; });
+        vacuoles.forEach(v => v.scale.setScalar(1));
+        coll.rotation.z = 0;
+        coll.position.y = 0.3;
+      }
+    });
+
+    return {};
+  }
+
+  // === 4. เนื้อเยื่อลำเลียง ===
+  function createVascularScene() {
+    const g = sceneData.vascular;
+    const col = id => g.parts.find(p => p.id === id).color;
+    const centers = [-1.45, -0.5, 0.45, 1.4];
+    const bounds = [-1.925, -0.975, -0.025, 0.925, 1.875];
+
+    const vx = -1.7;
+    centers.forEach(y => {
+      add(sceneGroup, mk(new THREE.CylinderGeometry(0.4, 0.4, 0.95, 28, 1, true), glass(col('vessel'), 0.4, { side: THREE.DoubleSide, tex: 'bands', bump: 1 }), vx, y, 0), 'xylem', 'vessel');
+      [-0.25, 0.25].forEach(o => {
+        const ring = add(sceneGroup, mk(new THREE.TorusGeometry(0.4, 0.018, 8, 32), mat(0xea580c), vx, y + o, 0), 'xylem', 'vessel');
+        ring.rotation.x = Math.PI / 2;
+      });
+    });
+    bounds.forEach(y => {
+      const rim = add(sceneGroup, mk(new THREE.TorusGeometry(0.4, 0.035, 10, 32), mat(0xfb923c), vx, y, 0), 'xylem', 'vessel');
+      rim.rotation.x = Math.PI / 2;
+    });
+
+    [[-2.65, -0.75], [-3.05, 0.9]].forEach(([x, y]) => {
+      const tr = add(sceneGroup, mk(new THREE.CapsuleGeometry(0.17, 1.8, 6, 16), glass(col('tracheid'), 0.62, { depthWrite: true, tex: 'bands', bump: 1 }), x, y, 0), 'xylem', 'tracheid');
+      [-0.6, -0.2, 0.2, 0.6].forEach(py => {
+        const pit = mk(new THREE.SphereGeometry(0.06, 10, 10), mat(0x7f1d1d), 0, py, 0.16);
+        pit.scale.set(1.3, 0.8, 0.4);
+        tr.add(pit);
+      });
+    });
+
+    const sx = 1.7;
+    const sieveCells = [];
+    centers.forEach(y => {
+      sieveCells.push(add(sceneGroup, mk(new THREE.CylinderGeometry(0.3, 0.3, 0.88, 28), glass(col('sieve'), 0.6, { depthWrite: true, tex: 'fiber', bump: 0.8 }), sx, y, 0), 'phloem', 'sieve'));
+    });
+    bounds.slice(1, 4).forEach(y => {
+      const plate = add(sceneGroup, mk(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 28), mat(0x1d4ed8), sx, y, 0), 'phloem', 'sieve');
+      const pores = [[0, 0]];
+      for (let k = 0; k < 6; k++) pores.push([0.17 * Math.cos(k * Math.PI / 3), 0.17 * Math.sin(k * Math.PI / 3)]);
+      pores.forEach(([px, pz]) => plate.add(mk(new THREE.CylinderGeometry(0.035, 0.035, 0.06, 8), mat(0x0b1220), px, 0, pz)));
+    });
+
+    const companions = [];
+    [-0.6, 1.2].forEach(y => {
+      const cc = add(sceneGroup, mk(new THREE.CapsuleGeometry(0.14, 1.5, 6, 14), glass(col('companion'), 0.6, { depthWrite: true }), 2.45, y, 0), 'phloem', 'companion');
+      add(cc, mk(new THREE.SphereGeometry(0.1, 12, 12), mat(0x047857), 0, 0, 0), 'phloem', 'companion');
+      companions.push(cc);
+    });
+
+    const fiberOf = (x, tissue, id) => {
+      add(sceneGroup, mk(new THREE.CapsuleGeometry(0.11, 3.0, 6, 14), glass(0xd6d3d1, 0.75, { depthWrite: true, roughness: 0.6, tex: 'fiber', bump: 1.4 }), x, 0, 0), tissue, id);
+      add(sceneGroup, mk(new THREE.CapsuleGeometry(0.03, 2.9, 4, 8), mat(0x44403c), x, 0, 0), tissue, id);
+    };
+    const parenOf = (x, tissue, id, color) => {
+      [-1.5, -0.75, 0, 0.75, 1.5].forEach(y => {
+        withEdges(add(sceneGroup, mk(new THREE.BoxGeometry(0.5, 0.68, 0.5), glass(color, 0.45, { tex: 'cellsFine', bump: 0.9 }), x, y, 0), tissue, id), 0xffffff, 0.45);
+        add(sceneGroup, mk(new THREE.SphereGeometry(0.09, 12, 12), mat(0x6366f1, { emissiveIntensity: 0.2 }), x, y, 0), tissue, id);
+      });
+    };
+    fiberOf(-0.9, 'xylem', 'xfiber');
+    parenOf(-0.3, 'xylem', 'xparen', 0xfecaca);
+    fiberOf(3.05, 'phloem', 'pfiber');
+    parenOf(3.65, 'phloem', 'pparen', 0xbfdbfe);
+
+    [-0.6, 1.2].forEach(y0 => [-0.5, 0, 0.5].forEach(off => {
+      const pd = add(sceneGroup, mk(new THREE.CylinderGeometry(0.025, 0.025, 0.34, 8), mat(0xa7f3d0, { emissiveIntensity: 0.3 }), 2.155, y0 + off, 0), 'phloem', 'companion');
+      pd.rotation.z = Math.PI / 2;
+    }));
+
+    sceneGroup.add(mk(new THREE.ConeGeometry(0.14, 0.34, 14), mat(0x38bdf8, { emissiveIntensity: 0.4 }), vx, 2.4, 0));
+    const down = mk(new THREE.ConeGeometry(0.14, 0.34, 14), mat(0xfbbf24, { emissiveIntensity: 0.4 }), sx, 2.4, 0);
+    down.rotation.x = Math.PI;
+    sceneGroup.add(down);
+
+    const waters = [], foods = [];
+    for (let i = 0; i < 10; i++) {
+      const w = mk(new THREE.SphereGeometry(0.07, 10, 10), mat(0x38bdf8, { emissiveIntensity: 0.6 }), vx, 0, 0);
+      w.visible = false; sceneGroup.add(w); particles.push(w);
+      waters.push({ p: w, off: i / 10, dx: ((i % 5) - 2) * 0.06, dz: ((i % 3) - 1) * 0.07 });
+      const f = mk(new THREE.SphereGeometry(0.06, 10, 10), mat(0xfbbf24, { emissiveIntensity: 0.6 }), sx, 0, 0);
+      f.visible = false; sceneGroup.add(f); particles.push(f);
+      foods.push({ p: f, off: i / 10, dx: ((i % 4) - 1.5) * 0.05, dz: ((i % 3) - 1) * 0.06 });
+    }
+    animators.push({
+      update(t) {
+        waters.forEach(({ p, off, dx, dz }) => { const ph = (t * 0.3 + off) % 1; p.position.set(vx + dx, -1.95 + ph * 3.9, dz); });
+        foods.forEach(({ p, off, dx, dz }) => { const ph = (t * 0.22 + off) % 1; p.position.set(sx + dx, 1.95 - ph * 3.9, dz); });
+        sieveCells.forEach((s, i) => { const k = 1 + 0.05 * Math.sin(t * 2 + i * 1.3); s.scale.set(k, 1, k); });
+        companions.forEach((c, i) => { c.rotation.z = 0.05 * Math.sin(t * 1.4 + i * 2); });
+      },
+      reset() {
+        sieveCells.forEach(s => s.scale.set(1, 1, 1));
+        companions.forEach(c => { c.rotation.z = 0; });
+      }
+    });
+
+    return { labels: { xylem: [-2.25, -2.3, 0], phloem: [2.0, -2.3, 0], tracheid: [-3.0, 2.15, 0], companion: [2.45, -1.75, 0], xfiber: [-0.9, 2.6, 0], xparen: [-0.3, -2.3, 0], pfiber: [3.05, 2.15, 0], pparen: [3.65, -2.3, 0] } };
+  }
+
+  // === 5. เปรียบเทียบทั้งหมด ===
+  function createComparisonScene() {
+    const data = sceneData.comparison;
+    const xs = [-4.5, -1.5, 1.5, 4.5];
+    const ids = ['m', 'd', 'g', 'v'];
+    const spinners = [];
+    const labels = {};
+
+    ids.forEach((id, i) => {
+      const color = data.parts.find(p => p.id === id).color;
+      const grp = new THREE.Group();
+      grp.position.set(xs[i], 0, 0);
+      sceneGroup.add(grp);
+      spinners.push(grp);
+      labels[id] = [xs[i], 1.45, 0];
+
+      add(grp, mk(new THREE.CylinderGeometry(1.1, 1.2, 0.12, 40), mat(0x334155, { roughness: 0.7 }), 0, -1.6, 0), id);
+      const rim = add(grp, mk(new THREE.TorusGeometry(1.1, 0.03, 8, 48), mat(color, { emissiveIntensity: 0.5 }), 0, -1.53, 0), id);
+      rim.rotation.x = Math.PI / 2;
+
+      if (id === 'm') {
+        for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) for (let iz = 0; iz < 2; iz++) {
+          const x = ix * 0.46, y = -0.4 + iy * 0.46, z = (iz - 0.5) * 0.46;
+          withEdges(add(grp, mk(new THREE.BoxGeometry(0.42, 0.42, 0.42), glass(color, 0.4), x, y, z), id), 0xdcfce7, 0.6);
+          add(grp, mk(new THREE.SphereGeometry(0.12, 12, 12), mat(0x166534, { emissiveIntensity: 0.2 }), x, y, z), id);
+        }
+      } else if (id === 'd') {
+        for (let k = 0; k < 5; k++) {
+          withEdges(add(grp, mk(new THREE.BoxGeometry(0.4, 0.3, 1.2), glass(color, 0.85, { depthWrite: true, tex: 'cells', bump: 1 }), (k - 2) * 0.42, -0.3, 0), id), 0xfde68a, 0.6);
+        }
+        add(grp, mk(new THREE.BoxGeometry(2.1, 0.07, 1.25), glass(0xd9f99d, 0.8, { depthWrite: true }), 0, -0.1, 0), id);
+        [-0.35, 0.35].forEach(s => {
+          const gc = add(grp, mk(new THREE.CapsuleGeometry(0.08, 0.3, 6, 10), mat(0xf9a8d4), s * 0.5, -0.3, 0), id);
+          gc.rotation.x = Math.PI / 2;
+        });
+      } else if (id === 'g') {
+        [[0, -0.2, 0], [0.55, -0.55, 0.2], [-0.55, -0.55, -0.2], [0.2, 0.3, -0.35], [-0.25, 0.25, 0.4]].forEach(([x, y, z]) => {
+          add(grp, mk(new THREE.IcosahedronGeometry(0.42, 1), glass(color, 0.4), x, y, z), id);
+          add(grp, mk(new THREE.SphereGeometry(0.22, 14, 12), glass(0x67e8f9, 0.45), x, y, z), id);
+        });
+      } else {
+        add(grp, mk(new THREE.CapsuleGeometry(0.22, 1.5, 6, 16), glass(0xf87171, 0.65, { depthWrite: true }), -0.3, -0.35, 0), id);
+        add(grp, mk(new THREE.CapsuleGeometry(0.17, 1.5, 6, 16), glass(0x60a5fa, 0.65, { depthWrite: true }), 0.35, -0.35, 0), id);
+        [-0.9, 0.2].forEach(y => add(grp, mk(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 20), mat(0x1d4ed8), 0.35, y - 0.35, 0), id));
+      }
+    });
+
+    animators.push({
+      update(t) {
+        spinners.forEach((s, i) => { s.rotation.y = t * 0.6 + i; s.position.y = 0.08 * Math.sin(t * 1.5 + i); });
+      },
+      reset() { spinners.forEach(s => { s.rotation.y = 0; s.position.y = 0; }); }
+    });
+
+    return { labels };
+  }
+
+  // ========== จุดยึดป้ายชื่อและโฟกัสกล้อง ==========
+  function computeAnchors(overrides = {}) {
+    partInfo = {};
+    sceneGroup.updateMatrixWorld(true);
+    const boxes = {};
+    sceneGroup.traverse(o => {
+      if (o.isMesh && o.userData.parts) {
+        o.userData.parts.forEach(p => { (boxes[p] ||= new THREE.Box3()).expandByObject(o); });
+      }
+    });
+    sceneData[currentScene].parts.forEach(p => {
+      const b = boxes[p.id];
+      if (!b) return;
+      const center = b.getCenter(new THREE.Vector3());
+      const size = b.getSize(new THREE.Vector3()).length();
+      const anchor = overrides[p.id] ? new THREE.Vector3(...overrides[p.id]) : new THREE.Vector3(center.x, b.max.y + 0.05, center.z);
+      partInfo[p.id] = { center, size, anchor };
+    });
+  }
+
+  function buildLabels() {
+    const host = document.getElementById('labels');
+    host.innerHTML = '';
+    labelEls = {};
+    sceneData[currentScene].parts.forEach(p => {
+      if (!partInfo[p.id]) return;
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'part-label';
+      el.textContent = p.name;
+      el.addEventListener('click', () => selectPart(p.id));
+      host.appendChild(el);
+      labelEls[p.id] = el;
+    });
+  }
+
+  function updateLabels() {
+    const w = window.innerWidth, h = window.innerHeight;
+    for (const id in labelEls) {
+      const info = partInfo[id];
+      if (!info) continue;
+      _v.copy(info.anchor).project(camera);
+      const vis = _v.z < 1 && Math.abs(_v.x) < 1.1 && Math.abs(_v.y) < 1.1;
+      const el = labelEls[id];
+      el.style.visibility = vis ? 'visible' : 'hidden';
+      if (vis) el.style.transform = `translate(${((_v.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-_v.y * 0.5 + 0.5) * h).toFixed(1)}px) translate(-50%, -125%)`;
+    }
+  }
+
+  // ========== เลือกส่วนประกอบ ==========
+  function selectPart(id) {
+    const p = partIndex[id];
+    if (!p) return;
+    resetHighlight();
+    selectedPart = id;
+    clearTimeout(readTimer);
+    const scn = currentScene;
+    readTimer = setTimeout(() => { if (selectedPart === id && currentScene === scn) markRead(scn, id); }, 1800);
+    sceneGroup.traverse(o => { if (o.isMesh && o.userData.parts && o.userData.parts.includes(id)) highlighted.push(o); });
+    applyDim();
+
+    document.getElementById('info-title').textContent = p.name;
+    document.getElementById('info-desc').textContent = p.desc;
+    const ul = document.getElementById('info-points');
+    ul.innerHTML = '';
+    (p.points || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    ul.hidden = !(p.points && p.points.length);
+    const ex = document.getElementById('info-exam');
+    ex.textContent = p.exam ? '📌 ออกสอบบ่อย: ' + p.exam : '';
+    ex.hidden = !p.exam;
+    const ip = document.getElementById('info-panel');
+    ip.classList.remove('hidden');
+    ip.classList.remove('info-card');
+    void ip.offsetWidth;
+    ip.classList.add('info-card');
+    document.body.classList.add('has-info');
+    document.body.classList.remove('m-parts-open');
+
+    document.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b.dataset.part === id));
+    for (const k in labelEls) labelEls[k].classList.toggle('active', k === id);
+
+    const info = partInfo[id];
+    if (info) {
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      const dist = THREE.MathUtils.clamp(info.size * 1.6 + 4, 5.5, 12);
+      tweenTo(info.center.clone().addScaledVector(dir, dist), info.center);
+    }
+  }
+
+  function resetHighlight() {
+    highlighted.forEach(m => { m.material.emissiveIntensity = m.userData.baseEI; });
+    highlighted = [];
+    restoreDim();
+  }
+  function restoreDim() {
+    dimmed.forEach((o, m) => {
+      m.color.copy(o.color);
+      if (o.emissive) { m.emissive.copy(o.emissive); m.emissiveIntensity = o.ei; }
+    });
+    dimmed.clear();
+  }
+  const DIM_GREY = new THREE.Color(0x6b7280);
+  function applyDim() {
+    restoreDim();
+    if (!highlighted.length) return;
+    const hl = new Set(highlighted), keep = new Set(highlighted.map(m => m.material));
+    sceneGroup.traverse(o => {
+      if (!o.isMesh || hl.has(o)) return;
+      for (let a = o.parent; a && a !== sceneGroup; a = a.parent) if (hl.has(a)) return;
+      const m = o.material;
+      if (!m || Array.isArray(m) || !m.color || keep.has(m) || dimmed.has(m)) return;
+      dimmed.set(m, { color: m.color.clone(), emissive: m.emissive ? m.emissive.clone() : null, ei: m.emissiveIntensity });
+      m.color.copy(DIM_GREY);
+      if (m.emissive) { m.emissive.copy(DIM_GREY); m.emissiveIntensity = 0.03; }
+    });
+  }
+
+  function deselect() {
+    clearTimeout(readTimer);
+    resetHighlight();
+    selectedPart = null;
+    document.getElementById('info-panel').classList.add('hidden');
+    document.body.classList.remove('has-info');
+    document.querySelectorAll('.part-btn').forEach(b => b.classList.remove('active'));
+    for (const k in labelEls) labelEls[k].classList.remove('active');
+  }
+
+  function updatePartsList() {
+    const data = sceneData[currentScene];
+    document.getElementById('scene-intro').textContent = data.intro;
+    const list = document.getElementById('parts-list');
+    list.innerHTML = '';
+    data.parts.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'part-btn';
+      b.dataset.part = p.id;
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = css(p.color);
+      const txt = document.createElement('span');
+      txt.textContent = p.name;
+      b.append(dot, txt);
+      if (game.read[currentScene + ':' + p.id]) {
+        const tk = document.createElement('span');
+        tk.className = 'tick';
+        tk.textContent = '✓';
+        b.append(tk);
+      }
+      if (selectedPart === p.id) b.classList.add('active');
+      b.addEventListener('click', () => selectPart(p.id));
+      list.appendChild(b);
+    });
+  }
+
+  // ========== กล้อง ==========
+  function homeView() {
+    const aspect = window.innerWidth / window.innerHeight;
+    const d = Math.min(24, Math.max(11, 11.2 / aspect));
+    return { cam: new THREE.Vector3(0, d * 0.28, d), target: new THREE.Vector3(0, 0, 0) };
+  }
+  function resetCamera(animate = false) {
+    const h = homeView();
+    if (animate) tweenTo(h.cam, h.target);
+    else {
+      tween = null;
+      camera.position.copy(h.cam);
+      controls.target.copy(h.target);
+      controls.update();
+    }
+  }
+  function tweenTo(camPos, target, ms = 700) {
+    tween = { t0: performance.now(), ms, c0: camera.position.clone(), c1: camPos.clone(), g0: controls.target.clone(), g1: target.clone() };
+  }
+  function stepTween(now) {
+    if (!tween) return;
+    const k = Math.min(1, (now - tween.t0) / tween.ms);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(tween.c0, tween.c1, e);
+    controls.target.lerpVectors(tween.g0, tween.g1, e);
+    if (k >= 1) tween = null;
+  }
+
+  // ========== โหมดแสดงผลและแอนิเมชัน ==========
+  function applyWireframe() {
+    sceneGroup.traverse(o => {
+      if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.wireframe = wireframeMode; });
+    });
+  }
+  function setTile(btn, icon, label) {
+    const i = document.createElement('span'), l = document.createElement('span');
+    i.className = 'ic'; i.textContent = icon; l.className = 'lb'; l.textContent = label;
+    btn.replaceChildren(i, document.createTextNode(' '), l);
+  }
+  function setAnimation(on) {
+    animationActive = on;
+    const b = document.getElementById('btn-animate');
+    setTile(b, on ? '⏸️' : '▶️', on ? 'หยุดเคลื่อนไหว' : 'เคลื่อนไหวต่อ');
+    b.setAttribute('aria-pressed', String(!on));
+    particles.forEach(p => { p.visible = true; });
+  }
+
+  // ========== ปุ่มและการคลิก ==========
+  function setupUI() {
+    document.getElementById('menu-btn-tissue').addEventListener('click', enterTissueApp);
+    document.getElementById('btn-home-top').addEventListener('click', returnToHomeMenu);
+    document.getElementById('btn-home-menu').addEventListener('click', returnToHomeMenu);
+
+    const groupBtn = document.getElementById('group-permanent');
+    const subNav = document.getElementById('permanent-sub');
+    groupBtn.addEventListener('click', () => setGroupOpen(subNav.hidden));
+    document.querySelectorAll('.scene-btn').forEach(btn => btn.addEventListener('click', () => gotoScene(btn.dataset.scene)));
+
+    document.getElementById('btn-quests').addEventListener('click', openQuestLog);
+    document.getElementById('hud-quest').addEventListener('click', openQuestLog);
+    document.getElementById('btn-exam').addEventListener('click', openExamMenu);
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    updateHUD();
+
+    document.getElementById('btn-reset').addEventListener('click', () => resetCamera(true));
+    document.getElementById('btn-wireframe').addEventListener('click', e => {
+      wireframeMode = !wireframeMode;
+      e.currentTarget.classList.toggle('btn-active', wireframeMode);
+      applyWireframe();
+    });
+    document.getElementById('btn-animate').addEventListener('click', () => setAnimation(!animationActive));
+    document.getElementById('info-close').addEventListener('click', deselect);
+    setupMobileUI();
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('modal').hidden) closeModal();
+        else deselect();
+      }
+    });
+
+    let downAt = null;
+    renderer.domElement.addEventListener('pointerdown', e => {
+      if (!inTissueApp) return;
+      downAt = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (!downAt || !inTissueApp) return;
+      const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+      downAt = null;
+      if (moved <= 5) pickAt(e.clientX, e.clientY);
+    });
+  }
+
+  function pickAt(x, y) {
+    pointer.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(sceneGroup.children, true).filter(h => h.object.userData.parts);
+    if (hits.length) {
+      const ids = hits[0].object.userData.parts.filter(p => partIndex[p]);
+      if (ids.length) { selectPart(ids[ids.length - 1]); return; }
+    }
+    deselect();
+  }
+
+  // ========== ระบบเกม: เควส ระดับ และความคืบหน้า ==========
+  const SAVE_KEY = 'plantTissueQuest.v1';
+  const game = { read: {}, done: {}, examDone: {}, best: {}, xp: 0, seenWelcome: false };
+  function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s) Object.assign(game, s); } catch (e) { /* ใช้ค่าเริ่มต้น */ } }
+  function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch (e) { /* บันทึกไม่ได้ก็เล่นต่อได้ */ } }
+  let readTimer = null, toastTimer = null, examState = null;
+
+  const LEVELS = [
+    { xp: 0, name: '🌰 เมล็ดพันธุ์' }, { xp: 60, name: '🌱 ต้นกล้า' }, { xp: 160, name: '🌿 ลำต้นแข็งแรง' },
+    { xp: 320, name: '🍃 ใบเขียวสด' }, { xp: 520, name: '🌸 ดอกบาน' }, { xp: 760, name: '🍎 ผลสุกงอม' }
+  ];
+  function levelInfo(xp) {
+    let i = 0;
+    LEVELS.forEach((l, k) => { if (xp >= l.xp) i = k; });
+    const cur = LEVELS[i], nxt = LEVELS[i + 1];
+    return { i, cur, nxt, pct: nxt ? (xp - cur.xp) / (nxt.xp - cur.xp) : 1 };
+  }
+  function addXP(n) {
+    const before = levelInfo(game.xp).i;
+    game.xp += n;
+    const after = levelInfo(game.xp);
+    saveGame();
+    updateHUD();
+    if (after.i > before) setTimeout(() => toast('⬆️ เลื่อนระดับแล้ว! ' + after.cur.name), 1000);
+  }
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+  }
+
+  const NPC = { av: '🧑‍🏫', name: 'ครูใบเตย' };
+  const QUESTS = [
+    { id: 'q1', ch: 'บทที่ 1 · สำรวจสวนพฤกษา', title: 'อ่านครบทุกส่วนของพืชดอก', scene: 'organs', xp: 40,
+      story: 'ครูใบเตยร่ายมนตร์ย่อตัวเธอให้เล็กเท่าเมล็ดงา! ตอนนี้เธอยืนอยู่กลางสวนพฤกษา ภารกิจแรกคือสำรวจพืชดอกทั้งต้น ตั้งแต่รากใต้ดินจนถึงผลบนกิ่ง คลิกแต่ละส่วนแล้วอ่านหน้าที่ให้ครบ' },
+    { id: 'q2', ch: 'บทที่ 2 · กำแพงเมืองเซลล์', title: 'อ่านครบทั้ง 3 ชั้นของผนังเซลล์', scene: 'cellwall', xp: 40,
+      story: 'เธอเดินเข้าใกล้เซลล์พืชเซลล์หนึ่ง มีกำแพงหลายชั้นล้อมรอบ ผู้พิทักษ์บอกว่าใครจำลำดับชั้นกำแพงได้ถูกต้อง จะผ่านประตูเข้าไปได้' },
+    { id: 'q3', ch: 'บทที่ 3 · โรงงานสร้างเซลล์ใหม่', title: 'ไขความลับเนื้อเยื่อเจริญ', scene: 'meristem', xp: 50,
+      story: 'ที่ปลายยอดและปลายรากมีเซลล์ตัวเล็กแบ่งตัวไม่หยุด เหมือนโรงงานสร้างเซลล์ใหม่ ครูใบเตยให้เธอไปสำรวจโรงงานทั้ง 3 แห่ง และดูให้ออกว่าเซลล์ที่นั่นหน้าตาเป็นอย่างไร' },
+    { id: 'q4', ch: 'บทที่ 4 · เมืองเนื้อเยื่อถาวร (1/3)', title: 'เยี่ยมชมระบบเนื้อเยื่อผิว', scene: 'dermal', xp: 50,
+      story: 'เซลล์ที่เจริญเต็มที่จะย้ายเข้าเมืองเนื้อเยื่อถาวร ด่านแรกคือระบบเนื้อเยื่อผิว ยามเฝ้าประตูเมืองที่คอยปกป้องและเปิดปิดปากใบ ลองคุยกับทุกคนให้ครบ' },
+    { id: 'q5', ch: 'บทที่ 4 · เมืองเนื้อเยื่อถาวร (2/3)', title: 'เยี่ยมชมระบบเนื้อเยื่อพื้น', scene: 'ground', xp: 40,
+      story: 'ใจกลางเมืองคือระบบเนื้อเยื่อพื้น มีทั้งคนทำงานที่ยังมีชีวิต คนค้ำจุนที่ยืดหยุ่น และคนที่แข็งแรงแต่ไม่มีชีวิตแล้ว เธอต้องแยกให้ออกว่าใครคือใคร' },
+    { id: 'q6', ch: 'บทที่ 4 · เมืองเนื้อเยื่อถาวร (3/3)', title: 'เดินทางตามถนนท่อลำเลียง', scene: 'vascular', xp: 60,
+      story: 'ใต้เมืองมีถนนสองสาย สายหนึ่งส่งน้ำขึ้น อีกสายส่งอาหารลง เธอต้องรู้จักทุกเซลล์บนถนนนี้ รวมถึงเซลล์ที่พบได้ทั้งสองสาย' },
+    { id: 'q7', ch: 'บทที่ 5 · หอสังเกตการณ์', title: 'เปรียบเทียบเนื้อเยื่อทั้ง 4 กลุ่ม', scene: 'comparison', xp: 30,
+      story: 'เธอขึ้นไปบนหอสูงเพื่อมองเมืองทั้งหมดพร้อมกัน ลองเปรียบเทียบเนื้อเยื่อทั้ง 4 กลุ่มให้ชัดก่อนเข้าด่านสุดท้าย' },
+    { id: 'boss', ch: 'ด่านสุดท้าย · บททดสอบของครูใบเตย', title: 'ทำข้อสอบชุดรวมให้ได้ตั้งแต่ 70%', type: 'exam', xp: 100,
+      story: 'ครูใบเตยยิ้มแล้วบอกว่า "ถึงเวลาพิสูจน์ฝีมือแล้ว!" ตอบข้อสอบชุดรวมให้ถูกอย่างน้อย 70% เพื่อกลับสู่ขนาดปกติและจบการผจญภัย' }
+  ];
+  const PASS = 0.7;
+  const currentQuest = () => QUESTS.find(q => !game.done[q.id]);
+  function questProgress(q) {
+    if (q.type === 'exam') return { n: Math.round((game.best.all || 0) * 100), m: Math.round(PASS * 100) };
+    const ps = sceneData[q.scene].parts;
+    return { n: ps.filter(p => game.read[q.scene + ':' + p.id]).length, m: ps.length };
+  }
+  const questComplete = q => q.type === 'exam' ? (game.best.all || 0) >= PASS : (() => { const p = questProgress(q); return p.n >= p.m; })();
+  function progressText(q) {
+    const p = questProgress(q);
+    return q.type === 'exam' ? 'ดีที่สุด ' + p.n + '% / ต้อง ' + p.m + '%' : p.n + '/' + p.m;
+  }
+
+  function updateHUD() {
+    const L = levelInfo(game.xp);
+    document.getElementById('hud-lv').textContent = L.cur.name;
+    document.getElementById('hud-xp').textContent = game.xp + ' XP' + (L.nxt ? ' / ' + L.nxt.xp : ' (สูงสุด)');
+    document.getElementById('hud-bar').style.width = Math.round(L.pct * 100) + '%';
+    const q = currentQuest();
+    document.getElementById('hud-quest').textContent = q ? '🎯 ' + q.title + ' (' + progressText(q) + ')' : '🏆 ทำภารกิจครบทุกด่านแล้ว!';
+  }
+
+  function markRead(scn, id) {
+    const key = scn + ':' + id;
+    if (game.read[key]) return;
+    game.read[key] = true;
+    addXP(10);
+    toast('+10 XP · อ่านแล้ว ✓');
+    if (currentScene === scn) updatePartsList();
+    checkQuests();
+  }
+  function checkQuests(opts = {}) {
+    const fresh = [];
+    QUESTS.forEach(q => {
+      if (!game.done[q.id] && questComplete(q)) { game.done[q.id] = true; addXP(q.xp); fresh.push(q); }
+    });
+    saveGame();
+    updateHUD();
+    if (fresh.length && !opts.silent) {
+      setTimeout(() => showComplete(fresh[0]), 700);
+    }
+    return fresh;
+  }
+  function resetGame() {
+    game.read = {}; game.done = {}; game.examDone = {}; game.best = {}; game.xp = 0;
+    saveGame(); updateHUD(); updatePartsList();
+    toast('เริ่มต้นการผจญภัยใหม่แล้ว');
+  }
+
+  // ---------- หน้าต่างและตัวช่วยสร้าง DOM ----------
+  function mkEl(tag, props = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const k in props) {
+      if (k === 'class') e.className = props[k];
+      else if (k === 'text') e.textContent = props[k];
+      else if (k === 'onclick') e.addEventListener('click', props[k]);
+      else e.setAttribute(k, props[k]);
+    }
+    kids.flat().forEach(c => { if (c != null && c !== false) e.append(c); });
+    return e;
+  }
+  function openModal(nodes) {
+    document.getElementById('modal-body').replaceChildren(...nodes);
+    document.getElementById('modal').hidden = false;
+    document.querySelector('.modal-card').scrollTop = 0;
+  }
+  function closeModal() {
+    document.getElementById('modal').hidden = true;
+    examState = null;
+  }
+  function storyCard({ title, text, goal, reward, startLabel, onStart }) {
+    return [
+      mkEl('div', { class: 'm-title', text: title }),
+      mkEl('div', { class: 'npc' },
+        mkEl('div', { class: 'npc-av', text: NPC.av }),
+        mkEl('div', { class: 'npc-bubble' }, mkEl('div', { class: 'npc-name', text: NPC.name }), mkEl('div', { class: 'm-text', text }))),
+      goal ? mkEl('div', { class: 'goal', text: '🎯 ภารกิจ: ' + goal + (reward ? '  •  รางวัล +' + reward + ' XP' : '') }) : null,
+      mkEl('div', { class: 'm-actions' },
+        mkEl('button', { class: 'g-btn primary', type: 'button', text: startLabel, onclick: onStart }),
+        mkEl('button', { class: 'g-btn', type: 'button', text: 'ปิด', onclick: closeModal }))
+    ];
+  }
+  function showWelcome() {
+    game.seenWelcome = true; saveGame();
+    const q = QUESTS[0];
+    openModal(storyCard({
+      title: '🌱 ยินดีต้อนรับ นักสำรวจจิ๋ว!',
+      text: 'ครูใบเตยจะพาเธอเข้าไปสำรวจโลกของเนื้อเยื่อพืช อ่านข้อมูลแต่ละส่วนเพื่อเก็บ XP และเลื่อนระดับ ทำภารกิจให้ครบแล้วไปพิชิตด่านสุดท้าย',
+      goal: q.title, reward: q.xp, startLabel: 'เริ่มผจญภัย ▶',
+      onStart: () => { closeModal(); gotoScene(q.scene); }
+    }));
+  }
+  function showStory(q) {
+    const done = !!game.done[q.id];
+    openModal(storyCard({
+      title: q.ch,
+      text: q.story,
+      goal: q.title + '  (' + progressText(q) + ')' + (done ? '  ✅ สำเร็จแล้ว' : ''),
+      reward: done ? 0 : q.xp,
+      startLabel: q.type === 'exam' ? 'ไปทำข้อสอบ ▶' : (done ? 'ไปที่ฉากนี้ ▶' : 'เริ่มภารกิจ ▶'),
+      onStart: () => { if (q.type === 'exam') openExamMenu(); else { closeModal(); gotoScene(q.scene); } }
+    }));
+  }
+  function showComplete(q) {
+    const nxt = currentQuest(), L = levelInfo(game.xp);
+    openModal([
+      mkEl('div', { class: 'm-title', text: '🎉 ภารกิจสำเร็จ!' }),
+      mkEl('div', { class: 'm-text', text: q.title }),
+      mkEl('div', { class: 'score', text: '+' + q.xp + ' XP' }),
+      mkEl('div', { class: 'm-text', text: 'ระดับตอนนี้: ' + L.cur.name + ' (' + game.xp + ' XP)' }),
+      mkEl('div', { class: 'm-actions' },
+        nxt ? mkEl('button', { class: 'g-btn primary', type: 'button', text: 'ภารกิจถัดไป ▶', onclick: () => showStory(nxt) }) : null,
+        mkEl('button', { class: 'g-btn', type: 'button', text: 'อยู่ต่อ', onclick: closeModal }))
+    ]);
+  }
+  function openQuestLog() {
+    const L = levelInfo(game.xp), cur = currentQuest();
+    const nodes = [
+      mkEl('div', { class: 'm-title', text: '📜 สมุดภารกิจนักสำรวจจิ๋ว' }),
+      mkEl('div', { class: 'm-muted', text: L.cur.name + ' • ' + game.xp + ' XP • ทำเสร็จ ' + QUESTS.filter(q => game.done[q.id]).length + '/' + QUESTS.length + ' ภารกิจ' }),
+      mkEl('div', { class: 'bar' }, mkEl('i', { style: 'width:' + Math.round(L.pct * 100) + '%' }))
+    ];
+    QUESTS.forEach(q => {
+      const done = !!game.done[q.id];
+      nodes.push(mkEl('button', { class: 'qcard' + (done ? ' done' : '') + (cur === q ? ' current' : ''), type: 'button', onclick: () => showStory(q) },
+        mkEl('span', { class: 'qicon', text: done ? '✅' : (cur === q ? '🎯' : '▫️') }),
+        mkEl('span', { class: 'qbody' }, mkEl('span', { class: 'qch', text: q.ch }), mkEl('span', { class: 'qt', text: q.title })),
+        mkEl('span', { class: 'qprog', text: progressText(q) })));
+    });
+    let armed = false;
+    const rb = mkEl('button', { class: 'g-btn', type: 'button', text: '🔄 เริ่มใหม่ทั้งหมด', onclick: () => {
+      if (!armed) { armed = true; rb.textContent = 'กดอีกครั้งเพื่อยืนยัน (ลบ XP และความคืบหน้า)'; return; }
+      resetGame(); closeModal();
+    } });
+    nodes.push(mkEl('div', { class: 'm-actions' }, rb));
+    openModal(nodes);
+  }
+
+  // ========== แนวข้อสอบ ==========
+  const EXAM = [
+    { n: 21, set: 'A', q: 'เนื้อเยื่อเจริญที่เกี่ยวข้องกับการเติบโตแบบปฐมภูมิ คือข้อใด',
+      a: 'เนื้อเยื่อเจริญส่วนปลาย (Apical meristem)',
+      d: ['เนื้อเยื่อเจริญด้านข้าง (Lateral meristem)', 'วาสคิวลาร์แคมเบียม (Vascular cambium)', 'คอร์กแคมเบียม (Cork cambium)'],
+      why: 'เนื้อเยื่อเจริญส่วนปลายอยู่ที่ปลายยอดและปลายราก ทำให้ลำต้นและรากยาวขึ้น จัดเป็นการเติบโตปฐมภูมิ (เนื้อเยื่อเจริญเหนือข้อก็ทำให้เกิดการเติบโตปฐมภูมิเช่นกัน)', go: ['meristem', 'apical'] },
+    { n: 22, set: 'A', q: 'เนื้อเยื่อเจริญที่เกี่ยวข้องกับการเติบโตแบบทุติยภูมิ คือข้อใด',
+      a: 'เนื้อเยื่อเจริญด้านข้าง (Lateral meristem)',
+      d: ['เนื้อเยื่อเจริญส่วนปลาย (Apical meristem)', 'เนื้อเยื่อเจริญเหนือข้อ (Intercalary meristem)'],
+      why: 'เนื้อเยื่อเจริญด้านข้าง (แคมเบียม) ทำให้รากและลำต้นหนาขึ้น เป็นการเติบโตทุติยภูมิ', go: ['meristem', 'lateral'] },
+    { n: 23, set: 'A', q: 'เนื้อเยื่อเจริญที่พบเฉพาะพืชใบเลี้ยงเดี่ยว และช่วยทำให้ปล้องยืดยาว คือข้อใด',
+      a: 'เนื้อเยื่อเจริญเหนือข้อ (Intercalary meristem)',
+      d: ['เนื้อเยื่อเจริญส่วนปลาย (Apical meristem)', 'เนื้อเยื่อเจริญด้านข้าง (Lateral meristem)'],
+      why: 'พบเฉพาะในพืชใบเลี้ยงเดี่ยว เช่น หญ้า ไผ่ ข้าว อ้อย ช่วยให้ปล้องยืดยาว', go: ['meristem', 'intercalary'] },
+    { n: 24, set: 'A', q: 'ข้อใดคือเนื้อเยื่อถาวรในระบบเนื้อเยื่อพื้น',
+      a: 'พาเรงคิมา, คอลเลงคิมา, สเกลอเรงคิมา (Parenchyma, Collenchyma, Sclerenchyma)',
+      d: ['เอพิเดอร์มิส, เพริเดิร์ม, เซลล์ขนราก', 'ไซเล็ม, โฟลเอ็ม, แคมเบียม', 'เนื้อเยื่อเจริญส่วนปลาย, ด้านข้าง, เหนือข้อ'],
+      why: 'ระบบเนื้อเยื่อพื้นประกอบด้วยพาเรงคิมา คอลเลงคิมา และสเกลอเรงคิมา', go: ['ground', 'parenchyma'] },
+    { n: 25, set: 'A', q: 'แคมเบียมที่อยู่ระหว่างมัดท่อลำเลียง คือข้อใด',
+      a: 'อินเตอร์ฟาสซิคูลาร์แคมเบียม (Interfascicular cambium)',
+      d: ['ฟาสซิคูลาร์แคมเบียม (Fascicular cambium)', 'คอร์กแคมเบียม (Cork cambium)', 'เนื้อเยื่อเจริญส่วนปลาย (Apical meristem)'],
+      why: 'อินเตอร์ฟาสซิคูลาร์แคมเบียมอยู่ระหว่างมัดท่อลำเลียง (inter = ระหว่าง)', go: ['meristem', 'lateral'] },
+    { n: 26, set: 'A', q: 'แคมเบียมที่อยู่ตรงกลางระหว่างไซเล็มกับโฟลเอ็ม ภายในมัดท่อลำเลียงเดียวกัน คือข้อใด',
+      a: 'ฟาสซิคูลาร์แคมเบียม (Fascicular cambium)',
+      d: ['อินเตอร์ฟาสซิคูลาร์แคมเบียม (Interfascicular cambium)', 'คอร์กแคมเบียม (Cork cambium)', 'เนื้อเยื่อเจริญส่วนปลาย (Apical meristem)'],
+      why: 'ฟาสซิคูลาร์แคมเบียมอยู่ภายในมัดท่อลำเลียงเดียวกัน ระหว่างไซเล็มกับโฟลเอ็ม (fascicle = มัด)', go: ['meristem', 'lateral'] },
+    { n: 27, set: 'A', q: 'ข้อใด "ไม่ใช่" ส่วนประกอบของเอพิเดอร์มิส',
+      a: 'สโตรมา (Stroma)',
+      d: ['สโตมา (Stoma)', 'เซลล์คุม (Guard cell)', 'ขน (Trichome)'],
+      why: 'สโตรมาคือของเหลวภายในคลอโรพลาสต์ ไม่ใช่ส่วนของเอพิเดอร์มิส ส่วนสโตมา (stoma) คือปากใบ เป็นส่วนของเอพิเดอร์มิส', go: ['dermal', 'stomata'] },
+    { n: 41, set: 'B', q: 'เนื้อเยื่อที่มีผนังเซลล์ปฐมภูมิหนาไม่สม่ำเสมอ คือข้อใด',
+      a: 'คอลเลงคิมา (Collenchyma)',
+      d: ['พาเรงคิมา (Parenchyma)', 'สเกลอเรงคิมา (Sclerenchyma)', 'ไฟเบอร์ (Fiber)'],
+      why: 'คอลเลงคิมาเป็นเซลล์มีชีวิต ผนังปฐมภูมิหนาไม่สม่ำเสมอ (มักหนาที่มุมเซลล์) พยุงส่วนอ่อนของพืช', go: ['ground', 'collenchyma'] },
+    { n: 42, set: 'B', q: 'เนื้อเยื่อที่มีผนังเซลล์ปฐมภูมิบาง เรียบสม่ำเสมอ และมีช่องว่างระหว่างเซลล์ คือข้อใด',
+      a: 'พาเรงคิมา (Parenchyma)',
+      d: ['คอลเลงคิมา (Collenchyma)', 'สเกลอเรงคิมา (Sclerenchyma)', 'เอพิเดอร์มิส (Epidermis)'],
+      why: 'พาเรงคิมามีผนังปฐมภูมิบางและเรียบ มีช่องว่างระหว่างเซลล์ สะสมอาหารและสังเคราะห์ด้วยแสง', go: ['ground', 'parenchyma'] },
+    { n: 43, set: 'B', q: 'เนื้อเยื่อที่ประกอบด้วยเซลล์ที่ตายแล้ว ผนังเซลล์ทุติยภูมิหนา และมีลิกนิน คือข้อใด',
+      a: 'สเกลอเรงคิมา (Sclerenchyma)',
+      d: ['พาเรงคิมา (Parenchyma)', 'คอลเลงคิมา (Collenchyma)', 'เซลล์คอมพาเนียน (Companion cell)'],
+      why: 'สเกลอเรงคิมาเมื่อเจริญเต็มที่โดยทั่วไปไม่มีชีวิต ผนังทุติยภูมิหนาและมักมีลิกนินสะสม', go: ['ground', 'sclerenchyma'] },
+    { n: 44, set: 'B', q: 'พาเรงคิมาที่มีคลอโรพลาสต์ ทำหน้าที่สังเคราะห์ด้วยแสง เรียกว่าอะไร',
+      a: 'คลอเรงคิมา (Chlorenchyma)',
+      d: ['คอลเลงคิมา (Collenchyma)', 'สเกลอรีด (Sclereid)', 'ไฟเบอร์ (Fiber)'],
+      why: 'พาเรงคิมาที่มีคลอโรพลาสต์เรียกว่าคลอเรงคิมา', go: ['ground', 'parenchyma'] },
+    { n: 45, set: 'B', q: 'สเกลอเรงคิมาประกอบด้วยเซลล์ 2 ชนิด คือข้อใด',
+      a: 'เซลล์เส้นใย (Fiber) และสเกลอรีด (Sclereid)',
+      d: ['เทรคีด (Tracheid) และเวสเซลเมมเบอร์ (Vessel member)', 'ซีฟทิวบ์เมมเบอร์ และเซลล์คอมพาเนียน', 'พาเรงคิมา และคอลเลงคิมา'],
+      why: 'สเกลอเรงคิมามี 2 ชนิด คือเซลล์เส้นใย (ยาวเรียว ปลายแหลม) และสเกลอรีด (รูปร่างหลายแบบ)', go: ['ground', 'sclerenchyma'] },
+    { n: 46, set: 'B', q: 'ข้อใด "ไม่ใช่" ส่วนประกอบของไซเล็ม',
+      a: 'เซลล์คอมพาเนียน (Companion cell)',
+      d: ['เทรคีด (Tracheid)', 'เวสเซลเมมเบอร์ (Vessel member)', 'ไฟเบอร์ (Fiber)'],
+      why: 'เซลล์คอมพาเนียนเป็นของโฟลเอ็ม ส่วนไซเล็มประกอบด้วยเทรคีด เวสเซลเมมเบอร์ พาเรงคิมา และไฟเบอร์', go: ['vascular', 'companion'] },
+    { n: 47, set: 'B', q: 'เซลล์ชนิดใดที่พบอยู่ทั้งในไซเล็มและในโฟลเอ็ม',
+      a: 'พาเรงคิมา และไฟเบอร์ (Parenchyma, Fiber)',
+      d: ['เทรคีด และเซลล์คอมพาเนียน', 'เวสเซลเมมเบอร์ และซีฟทิวบ์เมมเบอร์', 'ซีฟทิวบ์เมมเบอร์ และไฟเบอร์'],
+      why: 'พาเรงคิมาและไฟเบอร์พบได้ทั้งในไซเล็มและโฟลเอ็ม ส่วนเทรคีดกับเวสเซลเมมเบอร์เป็นของไซเล็ม ซีฟทิวบ์เมมเบอร์กับเซลล์คอมพาเนียนเป็นของโฟลเอ็ม', go: ['vascular', 'xparen'] }
+  ];
+  const EXAM_SETS = [
+    { id: 'A', label: 'ชุด A · เนื้อเยื่อเจริญและเนื้อเยื่อพื้น ' },
+    { id: 'B', label: 'ชุด B · เนื้อเยื่อพื้นและท่อลำเลียง ' },
+    { id: 'all', label: 'ชุดรวม ' }
+  ];
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function openExamMenu() {
+    const nodes = [
+      mkEl('div', { class: 'm-title', text: '📝 แนวข้อสอบ' }),
+      mkEl('div', { class: 'm-text', text: 'เลือกชุดข้อสอบ ตอบถูกครั้งแรกได้ข้อละ +20 XP ถ้าตอบผิดจะมีคำอธิบายและปุ่มไปดูในโมเดล 3 มิติ' })
+    ];
+    EXAM_SETS.forEach(s => {
+      const total = s.id === 'all' ? EXAM.length : EXAM.filter(x => x.set === s.id).length;
+      const best = game.best[s.id] != null ? ' • ดีที่สุด ' + Math.round(game.best[s.id] * 100) + '%' : '';
+      nodes.push(mkEl('button', { class: 'qcard', type: 'button', onclick: () => startExam(s.id) },
+        mkEl('span', { class: 'qicon', text: '📝' }),
+        mkEl('span', { class: 'qbody' }, mkEl('span', { class: 'qch', text: total + ' ข้อ' + best }), mkEl('span', { class: 'qt', text: s.label }))));
+    });
+    nodes.push(mkEl('div', { class: 'm-actions' }, mkEl('button', { class: 'g-btn', type: 'button', text: 'ปิด', onclick: closeModal })));
+    openModal(nodes);
+  }
+  function startExam(setId) {
+    const pool = EXAM.filter(x => setId === 'all' || x.set === setId);
+    const ordered = setId === 'all' ? shuffle(pool) : pool;
+    examState = { set: setId, list: ordered.map(x => ({ ...x, opts: shuffle([x.a, ...x.d]) })), i: 0, correct: 0, wrong: [] };
+    renderQuestion();
+  }
+  const OPT_LABEL = ['ก', 'ข', 'ค', 'ง'];
+  function renderQuestion() {
+    const st = examState, q = st.list[st.i];
+    let locked = false;
+    const fb = mkEl('div', { class: 'fb', hidden: '' });
+    fb.hidden = true;
+    const next = mkEl('button', { class: 'g-btn primary', type: 'button', text: st.i + 1 < st.list.length ? 'ข้อถัดไป ▶' : 'ดูผลคะแนน ▶',
+      onclick: () => { st.i++; if (st.i < st.list.length) renderQuestion(); else renderResult(); } });
+    next.hidden = true;
+    const btns = q.opts.map((o, k) => mkEl('button', { class: 'opt', type: 'button', text: OPT_LABEL[k] + '. ' + o, onclick: () => {
+      if (locked) return;
+      locked = true;
+      btns.forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.a) b.classList.add('correct'); });
+      const ok = o === q.a;
+      if (ok) {
+        st.correct++;
+        let msg = '✅ ถูกต้อง! ';
+        if (!game.examDone[q.n]) { game.examDone[q.n] = true; addXP(20); msg += '+20 XP '; }
+        fb.className = 'fb ok'; fb.textContent = msg + q.why;
+      } else {
+        btns[k].classList.add('wrong');
+        st.wrong.push(q);
+        fb.className = 'fb no'; fb.textContent = '❌ ยังไม่ใช่ คำตอบคือ "' + q.a + '" — ' + q.why;
+      }
+      fb.hidden = false; next.hidden = false;
+      saveGame();
+    } }));
+    openModal([
+      mkEl('div', { class: 'q-head' }, mkEl('span', { text: 'ข้อ ' + q.n }), mkEl('span', { text: (st.i + 1) + ' / ' + st.list.length })),
+      mkEl('div', { class: 'bar' }, mkEl('i', { style: 'width:' + Math.round(st.i / st.list.length * 100) + '%' })),
+      mkEl('p', { class: 'q-text', text: q.q }),
+      mkEl('div', { class: 'opts' }, btns),
+      fb,
+      mkEl('div', { class: 'm-actions' }, next)
+    ]);
+  }
+  function renderResult() {
+    const st = examState, total = st.list.length, pct = st.correct / total;
+    game.best[st.set] = Math.max(game.best[st.set] || 0, pct);
+    saveGame();
+    const fresh = checkQuests({ silent: true });
+    const msg = pct >= 0.9 ? 'เก่งมาก! พร้อมสอบจริงแล้ว 🌟' : pct >= PASS ? 'ผ่านเกณฑ์! ทบทวนข้อที่พลาดอีกนิดก็เต็มร้อย' : 'ยังไม่ถึง 70% ลองกลับไปอ่านในโมเดลแล้วมาลุยใหม่';
+    const nodes = [
+      mkEl('div', { class: 'm-title', text: '📊 ผลการทดสอบ' }),
+      mkEl('div', { class: 'score', text: st.correct + ' / ' + total + '  (' + Math.round(pct * 100) + '%)' }),
+      mkEl('div', { class: 'm-text', text: msg })
+    ];
+    fresh.forEach(q => nodes.push(mkEl('div', { class: 'goal', text: '🎉 ภารกิจสำเร็จ: ' + q.title + '  +' + q.xp + ' XP' })));
+    if (st.wrong.length) {
+      nodes.push(mkEl('div', { class: 'm-muted', text: 'ข้อที่ควรทบทวน' }));
+      st.wrong.forEach(q => nodes.push(mkEl('div', { class: 'wrong-item' },
+        mkEl('div', { text: 'ข้อ ' + q.n + ': ' + q.q }),
+        mkEl('div', { text: '✔ ' + q.a }),
+        mkEl('button', { class: 'g-btn sky', type: 'button', text: '🔎 ดูในโมเดล', onclick: () => reviewPart(q.go[0], q.go[1]) }))));
+    }
+    nodes.push(mkEl('div', { class: 'm-actions' },
+      mkEl('button', { class: 'g-btn primary', type: 'button', text: 'ทำชุดนี้อีกครั้ง', onclick: () => startExam(st.set) }),
+      mkEl('button', { class: 'g-btn', type: 'button', text: 'เลือกชุดอื่น', onclick: openExamMenu }),
+      mkEl('button', { class: 'g-btn', type: 'button', text: 'ปิด', onclick: closeModal })));
+    openModal(nodes);
+    examState = st;
+  }
+
+  // ========== ส่วนควบคุมมือถือ: ปุ่มลอย เมนูไอคอน แผงส่วนประกอบ ==========
+  function setMenu(open) {
+    document.body.classList.toggle('m-menu-open', open);
+    document.getElementById('m-fab').setAttribute('aria-expanded', String(open));
+    if (open) document.body.classList.remove('m-parts-open');
+  }
+  function setParts(open) {
+    document.body.classList.toggle('m-parts-open', open);
+    if (open) setMenu(false);
+  }
+  function stepPart(d) {
+    const parts = sceneData[currentScene].parts;
+    const i = parts.findIndex(p => p.id === selectedPart);
+    if (i < 0) return;
+    selectPart(parts[(i + d + parts.length) % parts.length].id);
+  }
+  function setupMobileUI() {
+    const fab = document.getElementById('m-fab');
+    const SIZE = 52, EDGE = 8, TOP_MIN = 64, KEY = 'plantTissueFab.v1';
+    let pos = { side: 'right', y: 0.42 };
+    try {
+      const sv = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (sv && (sv.side === 'left' || sv.side === 'right') && isFinite(sv.y)) pos = sv;
+    } catch (e) { /* ใช้ตำแหน่งเริ่มต้น */ }
+    const clampTop = y => Math.min(Math.max(y, TOP_MIN), window.innerHeight - SIZE - EDGE);
+    function place() {
+      fab.style.top = clampTop(pos.y * window.innerHeight) + 'px';
+      fab.style.right = 'auto';
+      fab.style.left = (pos.side === 'left' ? EDGE : window.innerWidth - SIZE - EDGE) + 'px';
+    }
+    place();
+    window.addEventListener('resize', place);
+    let idleTimer = null;
+    const wake = () => { fab.classList.remove('idle'); clearTimeout(idleTimer); idleTimer = setTimeout(() => fab.classList.add('idle'), 3500); };
+    wake();
+
+    let drag = null, lastDragEnd = 0;
+    fab.addEventListener('pointerdown', e => {
+      drag = { x: e.clientX, y: e.clientY, moved: false };
+      try { fab.setPointerCapture(e.pointerId); } catch (err) { /* ไม่เป็นไร */ }
+      wake();
+    });
+    fab.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.moved = true;
+      fab.classList.add('dragging');
+      fab.style.left = Math.min(Math.max(e.clientX - SIZE / 2, EDGE), window.innerWidth - SIZE - EDGE) + 'px';
+      fab.style.top = clampTop(e.clientY - SIZE / 2) + 'px';
+    });
+    const endDrag = e => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      fab.classList.remove('dragging');
+      if (!moved) return;
+      lastDragEnd = performance.now();
+      pos = { side: e.clientX < window.innerWidth / 2 ? 'left' : 'right', y: clampTop(e.clientY - SIZE / 2) / window.innerHeight };
+      place();
+      try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch (err) { /* บันทึกไม่ได้ก็ไม่เป็นไร */ }
+    };
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+    fab.addEventListener('click', () => {
+      if (performance.now() - lastDragEnd < 400) return;
+      setMenu(true);
+    });
+
+    document.getElementById('m-backdrop').addEventListener('click', () => setMenu(false));
+    document.getElementById('m-menu-close').addEventListener('click', () => { setMenu(false); wake(); });
+    document.getElementById('m-pill').addEventListener('click', () => setParts(true));
+    document.getElementById('btn-parts').addEventListener('click', () => setParts(true));
+    document.getElementById('m-parts-close').addEventListener('click', () => setParts(false));
+    document.getElementById('info-prev').addEventListener('click', () => stepPart(-1));
+    document.getElementById('info-next').addEventListener('click', () => stepPart(1));
+    document.querySelectorAll('.left-panel .scene-btn, #btn-reset, #btn-wireframe, #btn-animate, #btn-quests, #btn-exam, #hud-quest, #btn-home-menu')
+      .forEach(b => b.addEventListener('click', () => { setMenu(false); wake(); }));
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); setParts(false); } });
+  }
+  function reviewPart(scn, id) { closeModal(); gotoScene(scn); selectPart(id); }
+
+  const PERMANENT = ['dermal', 'ground', 'vascular'];
+  function setGroupOpen(open) {
+    document.getElementById('permanent-sub').hidden = !open;
+    document.getElementById('group-permanent').setAttribute('aria-expanded', String(open));
+  }
+  function gotoScene(name) {
+    document.querySelectorAll('.scene-btn').forEach(b => b.classList.toggle('btn-active', b.dataset.scene === name));
+    const perm = PERMANENT.includes(name);
+    document.getElementById('group-permanent').classList.toggle('has-active', perm);
+    if (perm) setGroupOpen(true);
+    loadScene(name);
+  }
+  loadGame();
+
+  // ========== วนลูปแสดงผล ==========
+  function step(now) {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    stepTween(now);
+    if (animationActive) animators.forEach(a => a.update(t, dt));
+    controls.autoRotate = animationActive && !selectedPart && !tween && !userDown && (now - lastInteract > 2500);
+    highlighted.forEach(m => { m.material.emissiveIntensity = m.userData.baseEI + 0.28 + 0.18 * Math.sin(t * 4); });
+    controls.update();
+    updateLabels();
+    renderer.render(scene, camera);
+  }
+  function animateLoop(now) {
+    requestAnimationFrame(animateLoop);
+    step(now);
+  }
+
+  function onWindowResize() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  try {
+    init();
+    window.__ptReady = true;
+  } catch (err) {
+    console.error(err);
+    const t = document.getElementById('loading-text');
+    if (t) t.textContent = 'เปิดโมเดล 3D ไม่ได้ (' + err.message + ') ลองใช้เบราว์เซอร์ที่รองรับ WebGL';
+    const l = document.querySelector('.loader');
+    if (l) l.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
